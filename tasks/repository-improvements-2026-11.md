@@ -1,28 +1,26 @@
 # Repository improvement review — 2026-11-20
 
-**Status:** Open backlog from a review of the active dashboard and its test setup.  
+**Status:** Follow-up backlog from a review of the active dashboard and its test setup. Changes prepared on 2026-12-06 address findings 1, 2, and 4, add regression coverage for finding 5, and add the test workflow from finding 6. Credential persistence (3), GitHub repository pagination (7), and the remaining coverage/Node-warning work are still open.
 **Scope:** Current root-level app and maintained `assets/`, `tests/`, and `docs/`; archived snapshots were not treated as active code.  
-**Order:** Highest impact first. These are follow-up items, not claims that the behavior is already fixed.
+**Order:** Highest impact first. Open items below are follow-ups, not claims that their behavior is fixed.
 
 ## 1. Prevent DOM XSS in Google Tasks and Calendar results — P1 security
 
 **Files:** `index.html` — `initGoogleTasksTool()` and `initGoogleCalendarTool()`.
 
-The Tasks renderer interpolates API-provided `task.title` and `task.notes` into `row.innerHTML`; the Calendar renderer interpolates `event.summary` the same way. These are remote account contents, not trusted HTML. A malicious task or event can therefore inject markup/event handlers into the dashboard. This is especially serious because the same origin also keeps OAuth/PAT credentials and a GitHub App connection in browser storage.
+**Addressed in the 2026-12-06 follow-up:** Tasks and Calendar results now use DOM nodes and `textContent` for provider-controlled titles and notes. No general-purpose HTML sanitizer was introduced. The dedicated test suite feeds hostile `<img>`/SVG strings through both renderers and verifies the markup remains text with no created elements or handlers.
 
-**Improvement:** Build rows with DOM nodes and assign all provider text through `textContent`; keep checkbox state and date formatting as typed DOM properties. Do not add a general-purpose HTML sanitizer for these fields.
-
-**Acceptance checks:** Mock task/event responses containing `<img onerror>`, SVG/event handlers, and markup-like text; verify the content remains visible as text, no element is created, and no handler runs.
+**Files:** `index.html`; `tests/dashboard-working-on.test.mjs`.
 
 ## 2. Validate custom-tool URLs at every import/load boundary — P1 security
 
 **Files:** `index.html` — `importConfig()`, `loadPreferences()`, `mergeCustomTools()`, and `makeCard()`.
 
-Imported config is parsed and `customTools` are merged without validating each record. `makeCard()` assigns `item.url` directly to an anchor's `href`. A crafted import containing a `javascript:` URL can create an executable same-origin link. Browser-side form validation does not protect imported files or old/tampered localStorage values.
+**Addressed in the 2026-12-06 follow-up:** custom tool records are shape/length-checked on import and browser-storage load; only credential-free `http:`/`https:` URLs are accepted, and `makeCard()` rejects invalid custom links as a final guard. Legacy recent-launch entries are also checked before they become task-card links; safe same-origin paths and the exact built-in bookmarklets remain supported. Invalid imported entries are skipped with a toast instead of breaking all rendering.
 
-**Improvement:** Validate custom-tool shape and bounds on import and localStorage load; allow only explicitly supported `http:`/`https:` URLs (or a narrowly documented internal-relative-path rule); refuse or quarantine invalid records before rendering. Validate again at the point a link is created.
+**Files:** `index.html` — `normalizeCustomTools()`, `normalizeRecentLaunches()`, `makeCard()`, and `makeTaskCard()`; `tests/dashboard-working-on.test.mjs`.
 
-**Acceptance checks:** Import JSON with `javascript:`, `data:`, malformed URLs, missing names, non-string tags, and oversized fields; assert invalid entries are rejected and no unsafe `href` is rendered.
+**Acceptance checks:** Tests import `javascript:`, `data:`, missing-name, and malformed-tag records, and verify only a valid HTTPS card survives. Existing browser-storage entries are tested through the same normalization boundary.
 
 ## 3. Make browser credential persistence an explicit, least-surprise choice — P1 security / privacy
 
@@ -38,31 +36,27 @@ The static app necessarily handles credentials in the browser: Google access tok
 
 **File:** `index.html` — `initGoogleTasksTool()`.
 
-The UI silently selects `listsData.items[0]`, loads one Tasks API page without following `nextPageToken`, and creates new tasks in that first list. People with multiple task lists or more than the default page of tasks can mistake an incomplete view for their full list and add a task to the wrong list.
+**Addressed in the 2026-12-06 follow-up:** Google Tasks now has an explicit task-list selector, retains the selected list on refresh, loads additional task pages on demand, and shows a clear expired-token error. New task creation uses the visible selected destination. Failed checkbox updates restore the previous UI state instead of silently appearing successful.
 
-**Improvement:** Render a task-list selector, label the selected destination before writes, fetch pages until complete (or provide a clear “Load more” control), and report partial failures instead of presenting a truncated list as complete.
+**Files:** `index.html`; `tests/dashboard-working-on.test.mjs`; `docs/working-on-integrations.md`.
 
-**Acceptance checks:** Mock multiple lists, multiple task pages, empty lists, expired credentials, and a failed later page; verify selection, pagination, and task creation target are correct.
+**Acceptance checks:** Deterministic mocks cover multiple lists, selected-list writes, a second task page, hostile list/task text, and a rejected update. Dedicated empty-list, expired-token and failed-later-page cases remain useful additions.
 
 ## 5. Add regression tests for the browser-facing security and API paths — P2 test coverage
 
 **Files:** `tests/`, `docs/`, and `package.json`.
 
-Current suites cover Scratchpad/GitHub flows well, but there are no focused behavior tests for the Google Tasks/Calendar DOM renderers or custom-tool config URL validation. The untrusted HTML and unsafe-scheme cases above can therefore regress without a test failure.
+**Partially addressed in the 2026-12-06 follow-up:** `tests/dashboard-working-on.test.mjs` adds deterministic, network-free regression tests for malicious Tasks/Calendar content, custom-tool URL import/storage validation, task-list selection/pagination, and rejected task updates. `npm test` and `npm run test:dashboard` include the new suite.
 
-**Improvement:** Add fetch-mocked dashboard tests for Google API success/error/expired-token paths, hostile task/event strings, task-list pagination, and imported custom-tool validation. Keep API tests deterministic and independent of real accounts/network.
-
-**Acceptance checks:** The new tests fail against the unsafe render/import behavior and pass after remediation; `npm test` exercises them.
+**Remaining:** Add focused cases for empty/missing task lists, expired Google credentials, a failed later page, Calendar API failures, and time-zone/date-only events.
 
 ## 6. Run automated checks on pull requests and reduce local feedback cost — P2 developer experience
 
 **Files:** Missing `.github/workflows/test.yml`; `package.json`; `docs/link-check-workflow.yml`.
 
-There is no active `.github/workflows/` directory, so tests are not automatically required on pull requests. The link-check workflow is only stored under `docs/`. The pre-feature baseline `npm test` run took about 91 seconds; the full suite with Video Creation tests took about 115 seconds in the final check. Both runs emitted Node `MODULE_TYPELESS_PACKAGE_JSON` warnings for ESM `.js` modules, which makes it harder to distinguish useful failures from setup noise.
+**Partially addressed in the 2026-12-06 follow-up:** `.github/workflows/test.yml` now runs `npm ci` and `npm test` for pull requests and pushes to `main`; README instructions link contributors to the automated check. The link-check workflow remains inactive in `docs/`.
 
-**Improvement:** Add a PR workflow that runs `npm ci` and `npm test`, plus a lightweight JavaScript syntax check. Profile the slow behavior suites and remove avoidable waits without weakening assertions. Make the `.js` ESM/CommonJS boundary explicit (for example, consistent `.mjs`/`.cjs` extensions or a deliberate package type) so Node does not have to reparse modules heuristically.
-
-**Acceptance checks:** A clean checkout passes the same checks in CI; CI output contains no module-type warnings; the test runtime is measured and documented.
+**Remaining:** Add a lightweight syntax check, measure CI runtime, and make the `.js` ESM/CommonJS boundary explicit. The full local suite passed in about 100 seconds but still emitted Node `MODULE_TYPELESS_PACKAGE_JSON` warnings.
 
 ## 7. Complete GitHub repository discovery beyond the first page — P2 existing integration backlog
 

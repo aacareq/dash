@@ -1017,7 +1017,7 @@
   <canvas id="seasonal-canvas" aria-hidden="true"></canvas>
   <aside id="sidebar">
     <div class="brand-wrapper">
-      <div class="brand">🚀 <span>DashOS-v1.21.0</span></div>
+      <div class="brand">🚀 <span>DashOS-v1.22.0</span></div>
       <button class="mobile-nav-toggle" id="btn-toggle-sidebar" type="button" aria-label="Toggle navigation menu">☰</button>
     </div>
     <div class="brand-garland" id="brand-garland" aria-hidden="true"></div>
@@ -1125,19 +1125,19 @@
         <h3 class="modal-title">Add Custom Tool Shortcut</h3>
         <label class="form-label">
           Tool Name *
-          <input type="text" id="custom-name" class="form-input" required placeholder="e.g. Internal Admin Portal" />
+          <input type="text" id="custom-name" class="form-input" maxlength="120" required placeholder="e.g. Internal Admin Portal" />
         </label>
         <label class="form-label">
           URL *
-          <input type="url" id="custom-url" class="form-input" required placeholder="https://..." />
+          <input type="url" id="custom-url" class="form-input" maxlength="2048" required placeholder="https://..." />
         </label>
         <label class="form-label">
           Description
-          <input type="text" id="custom-desc" class="form-input" placeholder="e.g. Metrics and internal tools dashboard" />
+          <input type="text" id="custom-desc" class="form-input" maxlength="500" placeholder="e.g. Metrics and internal tools dashboard" />
         </label>
         <label class="form-label">
           Best For
-          <input type="text" id="custom-best" class="form-input" placeholder="e.g. Internal telemetry" />
+          <input type="text" id="custom-best" class="form-input" maxlength="120" placeholder="e.g. Internal telemetry" />
         </label>
         <label class="form-label">
           Cluster Category
@@ -1189,14 +1189,20 @@
           </label>
           <button type="button" class="modal-btn submit" id="gtasks-save-token">Save</button>
         </div>
-        <div class="modal-actions" style="justify-content:flex-start;">
-          <button type="button" class="modal-btn cancel" id="gtasks-load">Load Tasks</button>
+        <div class="token-row" style="align-items:flex-end; flex-wrap:wrap;">
+          <label class="form-label" for="gtasks-list-select" style="flex:1; min-width:12rem;">Task list
+            <select id="gtasks-list-select" class="form-input" disabled>
+              <option value="">Load task lists first</option>
+            </select>
+          </label>
+          <button type="button" class="modal-btn cancel" id="gtasks-load">Load / refresh lists</button>
+          <button type="button" class="modal-btn cancel" id="gtasks-load-more" hidden>Load more tasks</button>
         </div>
-        <p class="status-msg" id="gtasks-status"></p>
+        <p class="status-msg" id="gtasks-status" role="status" aria-live="polite"></p>
         <div class="task-list" id="gtasks-list"></div>
         <form id="gtasks-add-form" class="inline-form">
-          <input type="text" id="gtasks-new-title" class="form-input" placeholder="Add a new task…" />
-          <button type="submit" class="modal-btn submit">Add</button>
+          <input type="text" id="gtasks-new-title" class="form-input" placeholder="Add a task to the selected list…" required />
+          <button type="submit" class="modal-btn submit">Add task</button>
         </form>
         <div class="modal-actions">
           <button type="button" class="modal-btn cancel" data-close-modal>Close</button>
@@ -2659,6 +2665,92 @@
       .map(item => `inference:${slugify(item.name)}`);
     const ENSURED_FAVORITES_KEY = "commandos-favorites-ensured-v1";
     const isExternal = url => /^https?:\/\//i.test(url);
+    function isSafeCustomToolUrl(value) {
+      if (typeof value !== "string" || !value.trim() || value.length > 2048 || /[\u0000-\u001f\u007f]/.test(value)) return false;
+      try {
+        const url = new URL(value.trim());
+        return ["http:", "https:"].includes(url.protocol) && Boolean(url.hostname) && !url.username && !url.password;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function normalizeCustomTools(records) {
+      if (!Array.isArray(records)) return { tools: [], invalidCount: records == null ? 0 : 1 };
+      const tools = [];
+      const ids = new Set();
+      let invalidCount = 0;
+      records.forEach((record, index) => {
+        if (!record || typeof record !== "object" || Array.isArray(record)) { invalidCount += 1; return; }
+        const name = typeof record.name === "string" ? record.name.trim() : "";
+        const url = typeof record.url === "string" ? record.url.trim() : "";
+        const desc = record.desc == null ? "" : typeof record.desc === "string" ? record.desc.trim() : null;
+        const best = record.best == null ? "" : typeof record.best === "string" ? record.best.trim() : null;
+        const tagsValue = record.tags == null ? [] : record.tags;
+        if (!name || name.length > 120 || !isSafeCustomToolUrl(url) || desc === null || desc.length > 500 || best === null || best.length > 120 || !Array.isArray(tagsValue) || tagsValue.length > 20 || tagsValue.some(tag => typeof tag !== "string" || tag.trim().length > 48)) {
+          invalidCount += 1;
+          return;
+        }
+        const tags = tagsValue.map(tag => tag.trim()).filter(Boolean);
+        const requestedId = typeof record.id === "string" ? record.id.trim() : "";
+        let id = /^[A-Za-z0-9_-]{1,100}$/.test(requestedId) && !ids.has(requestedId)
+          ? requestedId
+          : `custom_import_${Date.now()}_${index}`;
+        while (ids.has(id)) id += "_";
+        ids.add(id);
+        const cluster = typeof record.cluster === "string" && Object.prototype.hasOwnProperty.call(database, record.cluster)
+          ? record.cluster
+          : "custom";
+        tools.push({ id, name, url, desc, best, cluster, tags: tags.length ? tags : ["custom"] });
+      });
+      return { tools, invalidCount };
+    }
+
+    function isSafeRecentLaunchUrl(value) {
+      if (isSafeCustomToolUrl(value)) return true;
+      if (typeof value !== "string" || !value.trim() || value.length > 2048 || /[\u0000-\u001f\u007f]/.test(value) || value.startsWith("//") || /^[a-z][a-z\d+.-]*:/i.test(value)) return false;
+      try {
+        const url = new URL(value.trim(), window.location.href);
+        const appRoot = new URL(".", window.location.href);
+        return url.origin === window.location.origin && url.pathname.startsWith(appRoot.pathname);
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function normalizeRecentLaunches(records) {
+      if (!Array.isArray(records)) return { launches: [], invalidCount: records == null ? 0 : 1 };
+      const launches = [];
+      const seenUrls = new Set();
+      let invalidCount = 0;
+      records.forEach(record => {
+        if (!record || typeof record !== "object" || Array.isArray(record) || typeof record.name !== "string" || !record.name.trim()) {
+          invalidCount += 1;
+          return;
+        }
+        const name = record.name.trim();
+        const url = typeof record.url === "string" ? record.url.trim() : "";
+        const knownBookmarklet = bookmarkletItems.some(item => item.name === name && item.url === url);
+        if (name.length > 120 || (!isSafeRecentLaunchUrl(url) && !knownBookmarklet) || seenUrls.has(url) || launches.length >= 6) {
+          invalidCount += 1;
+          return;
+        }
+        const tags = Array.isArray(record.tags)
+          ? record.tags.filter(tag => typeof tag === "string" && tag.trim() && tag.trim().length <= 48).slice(0, 20).map(tag => tag.trim())
+          : [];
+        seenUrls.add(url);
+        launches.push({
+          name,
+          url,
+          best: typeof record.best === "string" ? record.best.trim().slice(0, 120) : "Quick access",
+          desc: typeof record.desc === "string" ? record.desc.trim().slice(0, 500) : "",
+          tags,
+          timestamp: Number.isFinite(record.timestamp) ? record.timestamp : Date.now()
+        });
+      });
+      return { launches, invalidCount };
+    }
+
     const isTypingTarget = element => Boolean(element) && (element.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName));
     // Search shortcuts: items with a `template` swap {q} for the section's query; with no query they open `url`.
     const fillTemplate = (template, fallback, query) => (query ? template.replaceAll("{q}", encodeURIComponent(query)) : fallback);
@@ -2676,10 +2768,20 @@
         }
         state.theme = localStorage.getItem("commandos-theme") || "dark";
         const storedCustom = localStorage.getItem("commandos-custom-tools-v1");
-        customTools = storedCustom ? JSON.parse(storedCustom) : [];
+        const normalizedCustom = normalizeCustomTools(storedCustom ? JSON.parse(storedCustom) : []);
+        customTools = normalizedCustom.tools;
+        if (normalizedCustom.invalidCount) {
+          saveCustomTools();
+          showToast(`Skipped ${normalizedCustom.invalidCount} invalid custom tool${normalizedCustom.invalidCount === 1 ? "" : "s"} from browser storage.`);
+        }
         mergeCustomTools();
         const storedRecent = localStorage.getItem("commandos-recent-launches-v1");
-        recentLaunches = storedRecent ? JSON.parse(storedRecent) : [];
+        const normalizedRecent = normalizeRecentLaunches(storedRecent ? JSON.parse(storedRecent) : []);
+        recentLaunches = normalizedRecent.launches;
+        if (normalizedRecent.invalidCount) {
+          saveRecentLaunches();
+          showToast(`Skipped ${normalizedRecent.invalidCount} invalid recent launch entr${normalizedRecent.invalidCount === 1 ? "y" : "ies"} from browser storage.`);
+        }
       } catch (error) {
         state.favorites = new Set(defaultFavorites);
         customTools = [];
@@ -2775,6 +2877,7 @@
     function importConfig(jsonString) {
       try {
         const config = JSON.parse(jsonString);
+        let skippedCustomTools = 0;
         if (Array.isArray(config.favorites)) {
           state.favorites = new Set(config.favorites);
           saveFavorites();
@@ -2785,13 +2888,17 @@
           applyTheme();
         }
         if (Array.isArray(config.customTools)) {
-          customTools = config.customTools;
+          const normalizedCustom = normalizeCustomTools(config.customTools);
+          customTools = normalizedCustom.tools;
+          skippedCustomTools = normalizedCustom.invalidCount;
           saveCustomTools();
           mergeCustomTools();
         }
         renderDashboard();
         applyFilters();
-        showToast("Configuration imported successfully!");
+        showToast(skippedCustomTools
+          ? `Configuration imported; skipped ${skippedCustomTools} invalid custom tool${skippedCustomTools === 1 ? "" : "s"}. Only http:// and https:// links are allowed.`
+          : "Configuration imported successfully!");
       } catch (err) {
         showToast("Error importing configuration JSON.");
       }
@@ -2813,6 +2920,8 @@
     }
 
     function makeCard(item, options = {}) {
+      // Defense in depth: imported or stale localStorage records never become unsafe links.
+      if (item?.isCustom && !isSafeCustomToolUrl(item.url)) return null;
       const card = document.createElement("article");
       card.className = "card";
       card.dataset.id = item.id;
@@ -3050,7 +3159,7 @@
       return header;
     }
 
-    function renderCards(items, grid) { items.forEach(item => grid.appendChild(makeCard(item))); }
+    function renderCards(items, grid) { items.forEach(item => { const card = makeCard(item); if (card) grid.appendChild(card); }); }
 
     // Keep saved tools in the user's chosen order (the supplied defaults are GitHub, Gemini, Arena AI, Claude),
     // with the pinned cards (personal agents first, then Scratchpad and the other bookmarklets) held at the front so they survive any
@@ -3087,14 +3196,15 @@
         recentSection.appendChild(makeSectionHeader("Recently Launched", "Your most recently accessed services and shortcuts."));
         const recentGrid = document.createElement("div");
         recentGrid.className = "grid";
-        recentLaunches.forEach((item, index) => {
-          recentGrid.appendChild(makeTaskCard({
+        recentLaunches.forEach(item => {
+          const recentCard = makeTaskCard({
             title: item.name,
             best: item.best || "Recent launch",
             desc: item.desc || "",
             url: item.url,
             tags: item.tags || []
-          }));
+          });
+          if (recentCard) recentGrid.appendChild(recentCard);
         });
         recentSection.appendChild(recentGrid);
         feed.appendChild(recentSection);
@@ -3300,6 +3410,8 @@
     }
 
     function makeTaskCard(task) {
+      const isKnownBookmarklet = bookmarkletItems.some(item => item.name === task.title && item.url === task.url);
+      if (!isSafeRecentLaunchUrl(task.url) && !isKnownBookmarklet) return null;
       const card = document.createElement("article");
       card.className = "card quick-task";
       card.dataset.search = [task.title, task.best, task.desc, ...task.tags].join(" ").toLowerCase();
@@ -3510,7 +3622,7 @@
         const tags = tagsInput ? tagsInput.split(",").map(t => t.trim()).filter(Boolean) : ["custom"];
 
         if (name && url) {
-          const newTool = {
+          const normalized = normalizeCustomTools([...customTools, {
             id: "custom_" + Date.now(),
             name,
             url,
@@ -3518,13 +3630,17 @@
             best,
             cluster,
             tags
-          };
-          customTools.push(newTool);
+          }]);
+          if (normalized.invalidCount) {
+            showToast("Enter a name and a valid http:// or https:// URL. Custom text fields have length limits.");
+            return;
+          }
+          customTools = normalized.tools;
           saveCustomTools();
           mergeCustomTools();
           renderDashboard();
           applyFilters();
-            showToast(`Added custom tool "${name}"`);
+          showToast(`Added custom tool "${name}"`);
           form.reset();
           modal.close();
         }
@@ -3643,74 +3759,218 @@
     // ---- Tasks List (Google Tasks API) ----------------------------------------------------------------
     function initGoogleTasksTool() {
       const tokenInput = document.getElementById("gtasks-token");
+      const listSelect = document.getElementById("gtasks-list-select");
+      const loadButton = document.getElementById("gtasks-load");
+      const loadMoreButton = document.getElementById("gtasks-load-more");
+      const list = document.getElementById("gtasks-list");
       const saved = (() => { try { return localStorage.getItem("dash-google-token") || ""; } catch (e) { return ""; } })();
       if (tokenInput) tokenInput.value = saved;
+
+      let nextTasksPageToken = "";
+      let taskListBusy = false;
+      let taskPageBusy = false;
+      let selectedListTitle = "";
+
+      const apiError = status => status === 401
+        ? "Google access token expired or was rejected (401). Paste a fresh token and try again."
+        : `Google Tasks API error (${status})`;
 
       document.getElementById("gtasks-save-token")?.addEventListener("click", () => {
         try { localStorage.setItem("dash-google-token", tokenInput.value.trim()); } catch (e) {}
         setStatus("gtasks-status", "Token saved to this browser.", "success");
       });
 
-      async function loadTasks() {
-        const token = tokenInput.value.trim();
-        const list = document.getElementById("gtasks-list");
-        if (!token) { setStatus("gtasks-status", "Paste an access token first.", "error"); return; }
-        setStatus("gtasks-status", "Loading task lists…");
-        try {
-          const listsRes = await fetch("https://tasks.googleapis.com/tasks/v1/users/@me/lists", { headers: { Authorization: `Bearer ${token}` } });
-          if (!listsRes.ok) throw new Error(`Google Tasks API error (${listsRes.status})`);
-          const listsData = await listsRes.json();
-          const firstList = listsData.items?.[0];
-          if (!firstList) { setStatus("gtasks-status", "No task lists found on this account.", "error"); list.replaceChildren(); return; }
-          const tasksRes = await fetch(`https://tasks.googleapis.com/tasks/v1/lists/${firstList.id}/tasks?showCompleted=true`, { headers: { Authorization: `Bearer ${token}` } });
-          if (!tasksRes.ok) throw new Error(`Google Tasks API error (${tasksRes.status})`);
-          const tasksData = await tasksRes.json();
-          list.replaceChildren();
-          (tasksData.items || []).forEach(task => {
-            const row = document.createElement("label");
-            row.className = "task-item";
-            row.innerHTML = `<input type="checkbox" ${task.status === "completed" ? "checked" : ""} /><span><span>${task.title || "(untitled)"}</span>${task.notes ? `<div class="task-item-meta">${task.notes}</div>` : ""}</span>`;
-            const checkbox = row.querySelector("input");
-            checkbox.addEventListener("change", async () => {
-              try {
-                await fetch(`https://tasks.googleapis.com/tasks/v1/lists/${firstList.id}/tasks/${task.id}`, {
-                  method: "PATCH",
-                  headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-                  body: JSON.stringify({ status: checkbox.checked ? "completed" : "needsAction" })
-                });
-              } catch (e) { setStatus("gtasks-status", "Could not update task.", "error"); }
-            });
-            list.appendChild(row);
+      async function fetchAllTaskLists(token) {
+        const items = [];
+        const seenPageTokens = new Set();
+        let pageToken = "";
+        do {
+          const params = new URLSearchParams({ maxResults: "100" });
+          if (pageToken) params.set("pageToken", pageToken);
+          const response = await fetch(`https://tasks.googleapis.com/tasks/v1/users/@me/lists?${params}`, {
+            headers: { Authorization: `Bearer ${token}` }
           });
-          if (!tasksData.items?.length) list.innerHTML = '<div class="empty-state">No tasks in this list yet.</div>';
-          document.getElementById("gtasks-list").dataset.listId = firstList.id;
-          setStatus("gtasks-status", `Loaded “${firstList.title}”.`, "success");
+          if (!response.ok) throw new Error(apiError(response.status));
+          const data = await response.json();
+          if (Array.isArray(data.items)) items.push(...data.items);
+          const next = typeof data.nextPageToken === "string" ? data.nextPageToken : "";
+          if (next && seenPageTokens.has(next)) throw new Error("Google Tasks returned a repeated page token; task lists could not be loaded completely.");
+          if (next) seenPageTokens.add(next);
+          pageToken = next;
+        } while (pageToken);
+        return items.filter(item => item && typeof item.id === "string" && item.id);
+      }
+
+      function renderTask(task, listId, token) {
+        const row = document.createElement("label");
+        row.className = "task-item";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.status === "completed";
+        const content = document.createElement("span");
+        const title = document.createElement("span");
+        title.textContent = typeof task.title === "string" && task.title ? task.title : "(untitled)";
+        content.appendChild(title);
+        if (typeof task.notes === "string" && task.notes) {
+          const notes = document.createElement("div");
+          notes.className = "task-item-meta";
+          notes.textContent = task.notes;
+          content.appendChild(notes);
+        }
+        row.append(checkbox, content);
+        checkbox.addEventListener("change", async () => {
+          const requestedState = checkbox.checked;
+          checkbox.disabled = true;
+          try {
+            const response = await fetch(`https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(listId)}/tasks/${encodeURIComponent(task.id || "")}`, {
+              method: "PATCH",
+              headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ status: requestedState ? "completed" : "needsAction" })
+            });
+            if (!response.ok) throw new Error(apiError(response.status));
+            setStatus("gtasks-status", "Task updated.", "success");
+          } catch (error) {
+            checkbox.checked = !requestedState;
+            setStatus("gtasks-status", error.message || "Could not update task.", "error");
+          } finally {
+            checkbox.disabled = false;
+          }
+        });
+        list.appendChild(row);
+      }
+
+      async function loadTaskPage({ append = false } = {}) {
+        if (taskPageBusy) return;
+        const token = tokenInput.value.trim();
+        const listId = listSelect.value;
+        const selectedOption = listSelect.selectedOptions[0];
+        selectedListTitle = selectedOption?.textContent || selectedListTitle;
+        if (!token) { setStatus("gtasks-status", "Paste an access token first.", "error"); return; }
+        if (!listId) { setStatus("gtasks-status", "Load task lists first so you can choose a destination.", "error"); return; }
+        if (append && !nextTasksPageToken) return;
+
+        taskPageBusy = true;
+        listSelect.disabled = true;
+        loadButton.disabled = true;
+        loadMoreButton.disabled = true;
+        if (!append) {
+          list.replaceChildren();
+          nextTasksPageToken = "";
+          loadMoreButton.hidden = true;
+        }
+        setStatus("gtasks-status", append ? "Loading more tasks…" : `Loading tasks from “${selectedListTitle}”…`);
+        try {
+          const params = new URLSearchParams({ showCompleted: "true", maxResults: "100" });
+          const requestedPageToken = append ? nextTasksPageToken : "";
+          if (requestedPageToken) params.set("pageToken", requestedPageToken);
+          const response = await fetch(`https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(listId)}/tasks?${params}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!response.ok) throw new Error(apiError(response.status));
+          const data = await response.json();
+          const tasks = Array.isArray(data.items) ? data.items.filter(task => task && typeof task === "object") : [];
+          if (tasks.length) list.querySelector(".empty-state")?.remove();
+          tasks.forEach(task => renderTask(task, listId, token));
+          if (!append) list.dataset.listId = listId;
+          nextTasksPageToken = typeof data.nextPageToken === "string" ? data.nextPageToken : "";
+          loadMoreButton.hidden = !nextTasksPageToken;
+          if (!list.children.length) list.innerHTML = '<div class="empty-state">No tasks in this list yet.</div>';
+          const taskCount = list.querySelectorAll(".task-item").length;
+          setStatus("gtasks-status", `Loaded ${taskCount} task${taskCount === 1 ? "" : "s"} from “${selectedListTitle}”.${nextTasksPageToken ? " More tasks are available." : ""}`, "success");
         } catch (error) {
           setStatus("gtasks-status", error.message || "Could not load tasks.", "error");
+        } finally {
+          taskPageBusy = false;
+          listSelect.disabled = !listSelect.options.length;
+          loadButton.disabled = false;
+          loadMoreButton.disabled = false;
         }
       }
-      document.getElementById("gtasks-load")?.addEventListener("click", loadTasks);
+
+      async function loadTaskLists() {
+        if (taskListBusy || taskPageBusy) return;
+        const token = tokenInput.value.trim();
+        if (!token) {
+          list.replaceChildren();
+          listSelect.replaceChildren(new Option("Load task lists first", ""));
+          listSelect.disabled = true;
+          nextTasksPageToken = "";
+          loadMoreButton.hidden = true;
+          setStatus("gtasks-status", "Paste an access token first.", "error");
+          return;
+        }
+
+        taskListBusy = true;
+        loadButton.disabled = true;
+        listSelect.disabled = true;
+        setStatus("gtasks-status", "Loading task lists…");
+        try {
+          const previousListId = listSelect.value;
+          const taskLists = await fetchAllTaskLists(token);
+          listSelect.replaceChildren();
+          taskLists.forEach(taskList => {
+            const option = document.createElement("option");
+            option.value = taskList.id;
+            option.textContent = typeof taskList.title === "string" && taskList.title ? taskList.title : "(untitled list)";
+            listSelect.appendChild(option);
+          });
+          if (!taskLists.length) {
+            list.replaceChildren();
+            listSelect.appendChild(new Option("No task lists found", ""));
+            listSelect.disabled = true;
+            nextTasksPageToken = "";
+            loadMoreButton.hidden = true;
+            setStatus("gtasks-status", "No task lists found on this account.", "error");
+            return;
+          }
+          const selected = taskLists.find(taskList => taskList.id === previousListId) || taskLists[0];
+          listSelect.value = selected.id;
+          selectedListTitle = typeof selected.title === "string" && selected.title ? selected.title : "(untitled list)";
+          listSelect.disabled = false;
+          list.replaceChildren();
+          nextTasksPageToken = "";
+        } catch (error) {
+          list.replaceChildren();
+          listSelect.replaceChildren(new Option("Load task lists first", ""));
+          listSelect.disabled = true;
+          nextTasksPageToken = "";
+          loadMoreButton.hidden = true;
+          setStatus("gtasks-status", error.message || "Could not load task lists.", "error");
+          return;
+        } finally {
+          taskListBusy = false;
+          loadButton.disabled = false;
+        }
+        await loadTaskPage();
+      }
+
+      loadButton?.addEventListener("click", loadTaskLists);
+      listSelect?.addEventListener("change", () => {
+        selectedListTitle = listSelect.selectedOptions[0]?.textContent || "";
+        loadTaskPage();
+      });
+      loadMoreButton?.addEventListener("click", () => loadTaskPage({ append: true }));
 
       document.getElementById("gtasks-add-form")?.addEventListener("submit", async event => {
         event.preventDefault();
         const token = tokenInput.value.trim();
         const titleInput = document.getElementById("gtasks-new-title");
         const title = titleInput.value.trim();
-        const listId = document.getElementById("gtasks-list").dataset.listId;
+        const listId = listSelect.value;
         if (!token || !title) return;
-        if (!listId) { setStatus("gtasks-status", "Load tasks first so a list is selected.", "error"); return; }
+        if (!listId) { setStatus("gtasks-status", "Load task lists and choose a destination first.", "error"); return; }
         try {
-          const res = await fetch(`https://tasks.googleapis.com/tasks/v1/lists/${listId}/tasks`, {
+          const response = await fetch(`https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(listId)}/tasks`, {
             method: "POST",
             headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
             body: JSON.stringify({ title })
           });
-          if (!res.ok) throw new Error(`Could not add task (${res.status})`);
+          if (!response.ok) throw new Error(response.status === 401 ? apiError(401) : `Could not add task (${response.status})`);
           titleInput.value = "";
           setStatus("gtasks-status", "Task added.", "success");
-          loadTasks();
+          await loadTaskPage();
         } catch (error) {
-          setStatus("gtasks-status", error.message, "error");
+          setStatus("gtasks-status", error.message || "Could not add task.", "error");
         }
       });
     }
@@ -4020,7 +4280,14 @@
             const start = event.start?.dateTime || event.start?.date || "";
             const row = document.createElement("div");
             row.className = "task-item";
-            row.innerHTML = `<span><span>${event.summary || "(untitled event)"}</span><div class="task-item-meta">${start ? new Date(start).toLocaleString() : ""}</div></span>`;
+            const content = document.createElement("span");
+            const title = document.createElement("span");
+            title.textContent = typeof event.summary === "string" && event.summary ? event.summary : "(untitled event)";
+            const meta = document.createElement("div");
+            meta.className = "task-item-meta";
+            meta.textContent = start ? new Date(start).toLocaleString() : "";
+            content.append(title, meta);
+            row.appendChild(content);
             list.appendChild(row);
           });
           if (!data.items?.length) list.innerHTML = '<div class="empty-state">No events in the next 7 days.</div>';

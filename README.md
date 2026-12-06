@@ -26,8 +26,9 @@ step and no dependencies — everything is plain HTML, CSS and JavaScript.
   the defaults, and a browser whose saved list doesn't have them gets them
   added once as ordinary starred favorites (never duplicated, and a deliberate
   un-star afterwards sticks).
-- **Custom Tools** lets you add your own links; export/import your config from
-  the dashboard to move it between browsers.
+- **Custom Tools** lets you add your own `http://` or `https://` links; import
+  skips malformed or unsupported records. Export/import your config from the
+  dashboard to move it between browsers.
 - **Social Motion Studio** — the fastest 30-sec win: type idea → 6 presets (hook list / before-after / myth-fact / quote / tutorial / hot take) × 4 formats (9:16/4:5/1:1/16:9) × 6 palettes, BYOK Groq/Gemini/OpenRouter/HF for viral script, free Pollinations images (no key) + Ken Burns + Hormozi/karaoke captions, Canvas + MediaRecorder → WebM/PNG · `motion.html` + `assets/motion-studio.js`. No queue, no credits, no backend — record TikTok/Reels/Shorts/X and re-post via X Studio. For deeper edits see Motion Lab (`video-workshop.html`). Honest quotas: HF 5 min/day ZeroGPU, PixVerse 60+30/day, Pollinations no quota.
 - **Video Creation** — use the sidebar's Video Creation cluster for a zero-cost
   research matrix, official free-tier evidence, open-weight checkpoints, prompt
@@ -66,7 +67,7 @@ step and no dependencies — everything is plain HTML, CSS and JavaScript.
   list, a GitHub-backed work list that can create **and edit** files in a
   chosen repo, a Google Calendar mini agenda, a Pomodoro/focus timer, an
   exportable scratchpad, a multi-item clipboard, and a multi-source
-  news/headlines feed. The Tasks List supports a local task set saved to a private `tasksets` repository using the Scratchpad GitHub connection, as well as a separate optional Google Tasks view. Work List uses the same Scratchpad connection (with a personal access token as a fallback). Google Tasks and Calendar still require short-lived Google OAuth access tokens pasted into their dialogs. See [Working On integration guide](docs/working-on-integrations.md) for setup and limitations. The GitHub work list has a "Load Existing File" button that fetches a
+  news/headlines feed. The Tasks List supports a local task set saved to a private `tasksets` repository using the Scratchpad GitHub connection, as well as a separate optional Google Tasks view. Google Tasks lets you choose among task lists and load additional task pages; it does not sync with the local task set. Work List uses the same Scratchpad connection (with a personal access token as a fallback). Google Tasks and Calendar still require short-lived Google OAuth access tokens pasted into their dialogs. See [Working On integration guide](docs/working-on-integrations.md) for setup and limitations. The GitHub work list has a "Load Existing File" button that fetches a
   file's current content and version (SHA) from a chosen repo/path into the
   editor; saving then updates that same file in place (via the GitHub
   Contents API's `sha` field) instead of only ever being able to create new
@@ -283,9 +284,10 @@ the file/folder creation boxes), the `⋯ More` menu and the clock chip.
 ## Tests
 
 Run `npm ci` once, then `npm test` — it runs the Node test-runner suites named
-in `package.json` (including the jsdom dashboard/Video Creation checks) and the
-additional `docs/` behavior suites. `npm run test:pwa` and
-`npm run test:dashboard` run focused subsets.
+in `package.json` (including the jsdom dashboard, Working On integrations, and
+Video Creation checks) and the additional `docs/` behavior suites. `npm run test:pwa`
+and `npm run test:dashboard` run focused subsets. Pull requests to `main` run the
+same full test suite in GitHub Actions.
 
 Unreferenced legacy pages (the old `Inf-*`, `infer-*`, `0824-*`, `con-*`
 generations and the `tools/` directory) were removed in the 2026-10-27 cleanup;
@@ -293,10 +295,11 @@ they remain available in the repository's git history.
 
 ## Contributing / changes
 
-Edit the file you want to change and open a pull request against `main`.
-A weekly link-check workflow is provided in `docs/link-check-workflow.yml` — move it to
-`.github/workflows/link-check.yml` to enable it (adding workflow files via an app needs
-GitHub's separate workflows permission).
+Edit the file you want to change, run `npm ci && npm test`, and open a pull
+request against `main`. The test suite runs automatically on pull requests via
+`.github/workflows/test.yml`. A weekly link-check workflow is still provided in
+`docs/link-check-workflow.yml`; it is not active until moved to
+`.github/workflows/link-check.yml`.
 
 ## License
 

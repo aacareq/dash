@@ -58,27 +58,31 @@ test('free inference section is navigable, searchable, and links to provider evi
   dom.window.close();
 });
 
-test('light mode is togglable, persistent and exposed to assistive technology', async () => {
+test('light mode is the default, togglable, persistent and exposed to assistive technology', async () => {
   const first = createDashboard();
   await flush();
   const button = first.window.document.querySelector('#theme-toggle');
-  assert.equal(button.getAttribute('aria-pressed'), 'false');
-  button.click();
-  assert.equal(first.window.document.body.classList.contains('light'), true);
+  // Fresh visits now start in the lighter theme; a saved preference still wins.
   assert.equal(button.getAttribute('aria-pressed'), 'true');
+  assert.equal(first.window.document.body.classList.contains('light'), true);
+  assert.equal(first.window.document.querySelector('meta[name="theme-color"]').getAttribute('content'), '#f6f7fb');
+  button.click();
+  assert.equal(first.window.document.body.classList.contains('light'), false);
+  assert.equal(button.getAttribute('aria-pressed'), 'false');
   assert.match(button.textContent, /Light mode/);
-  assert.equal(first.window.localStorage.getItem('commandos-theme'), 'light');
+  assert.equal(first.window.document.querySelector('meta[name="theme-color"]').getAttribute('content'), '#171b26');
+  assert.equal(first.window.localStorage.getItem('commandos-theme'), 'dark');
   const saved = first.window.localStorage.getItem('commandos-theme');
   first.dom.window.close();
   const second = createDashboard({ 'commandos-theme': saved });
   await flush();
   const nextButton = second.window.document.querySelector('#theme-toggle');
-  assert.equal(second.window.document.body.classList.contains('light'), true);
-  assert.equal(nextButton.getAttribute('aria-pressed'), 'true');
-  nextButton.click();
   assert.equal(second.window.document.body.classList.contains('light'), false);
-  assert.equal(second.window.localStorage.getItem('commandos-theme'), 'dark');
   assert.equal(nextButton.getAttribute('aria-pressed'), 'false');
+  nextButton.click();
+  assert.equal(second.window.document.body.classList.contains('light'), true);
+  assert.equal(second.window.localStorage.getItem('commandos-theme'), 'light');
+  assert.equal(nextButton.getAttribute('aria-pressed'), 'true');
   assert.deepEqual(second.errors, []);
   second.dom.window.close();
 });

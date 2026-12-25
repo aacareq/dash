@@ -62,7 +62,7 @@ test('Agent Ops is the default view and legacy clusters remain grouped/one tap a
   await flush();
 
   const doc = window.document;
-  assert.match(doc.querySelector('.brand span').textContent, /DashOS-v1\.23\.0/);
+  assert.match(doc.querySelector('.brand span').textContent, /DashOS-v1\.23\.1/);
   const agentOps = doc.querySelector('[data-home-key="agentops"]');
   assert.ok(agentOps, 'Agent Ops section renders by default');
   assert.equal(agentOps.classList.contains('is-hidden'), false);

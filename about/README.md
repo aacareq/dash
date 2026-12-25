@@ -7,7 +7,13 @@ internet access, provider accounts or user-supplied credentials. See the
 
 ## Dashboard and productivity
 
-- Searchable tool clusters, favorites, recent launches, custom links,
+- Agent Ops is the default view: a mission board for specs, agent lanes,
+  skills, eval rubrics and ship gates, plus fleet visibility for imported
+  Claude Code transcripts, Antigravity-style metadata JSON, or a GitHub
+  `agent-status.json` bridge. See [`docs/agent-ops.md`](../docs/agent-ops.md).
+- Searchable tool clusters grouped into Launchpad, Agents & Code, Inference
+  & Infra, Create & Publish, and Library & Research (every original cluster
+  remains under All clusters A–Z), favorites, recent launches, custom links,
   configuration import/export, themes and workflow bookmarklets.
 - Working On utilities include tasks, calendar, focus timer, GitHub work
   list, clipboard history and news feeds. Some integrations require separate

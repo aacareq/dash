@@ -746,6 +746,129 @@
     .card.modal-trigger { border-style: dashed; }
     .card.modal-trigger:hover { border-style: solid; }
 
+    /* Primary navigation: five working areas plus Agent Ops, with every legacy cluster kept one tap away. */
+    .nav-group-label {
+      margin: .75rem .25rem .22rem; color: var(--text-muted); font-size: .66rem; font-weight: 800;
+      letter-spacing: .12em; text-transform: uppercase;
+    }
+    .nav-group-label:first-child { margin-top: 0; }
+    .nav-search-hint { margin: .65rem .25rem 0; color: var(--text-muted); font-size: .74rem; line-height: 1.45; }
+    .nav-search-hint kbd { border: 1px solid var(--border); border-radius: 5px; padding: .05rem .32rem; background: var(--card-bg); color: var(--text); font: inherit; }
+    .cluster-browser {
+      margin-top: .65rem; border: 1px dashed var(--border); border-radius: 10px; padding: .5rem;
+      color: var(--text-muted); background: color-mix(in srgb, var(--card-bg) 70%, transparent);
+    }
+    .cluster-browser > summary { cursor: pointer; list-style: none; font-size: .8rem; font-weight: 750; padding: .2rem .25rem; }
+    .cluster-browser > summary::-webkit-details-marker { display: none; }
+    .cluster-browser > summary span { display: block; margin-top: .12rem; font-size: .68rem; font-weight: 600; color: var(--text-muted); }
+    .cluster-browser[open] > summary { color: var(--text); }
+    .cluster-list { display: grid; gap: .2rem; margin-top: .45rem; max-height: 44vh; overflow-y: auto; overscroll-behavior: contain; padding-right: .1rem; }
+    .cluster-list .nav-btn { padding: .48rem .6rem; font-size: .78rem; animation: none; }
+    .cluster-list .count { font-size: .66rem; }
+    @media (max-width: 992px) {
+      .nav-group-label, .nav-search-hint { display: none; }
+      .cluster-browser { flex: 0 0 auto; margin-top: 0; padding: .18rem .45rem; border-style: solid; }
+      .cluster-browser > summary { white-space: nowrap; padding: .45rem .3rem; }
+      .cluster-browser > summary span { display: inline; margin: 0 0 0 .3rem; }
+      .cluster-browser[open] .cluster-list {
+        position: fixed; left: .75rem; right: .75rem; bottom: 4.6rem; z-index: 30;
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 52dvh;
+        padding: .7rem; border: 1px solid var(--var-border, var(--border)); border-radius: 14px;
+        background: var(--sidebar-bg); box-shadow: 0 18px 44px rgba(0,0,0,.42);
+      }
+    }
+
+    /* Agent Ops: a calm mission-control surface above the full tool directory. */
+    .agentops-hero {
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .85fr); gap: 1rem; align-items: stretch;
+      padding: 1.15rem; margin-bottom: 1rem; border: 1px solid var(--accent); border-radius: 18px;
+      background:
+        radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 42%),
+        linear-gradient(135deg, color-mix(in srgb, var(--accent) 15%, transparent), transparent 55%),
+        var(--card-bg);
+    }
+    .agentops-eyebrow { margin: 0 0 .35rem; color: var(--accent); font-size: .72rem; font-weight: 850; letter-spacing: .11em; text-transform: uppercase; }
+    .agentops-hero h2 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.05; letter-spacing: -.04em; }
+    .agentops-hero .section-summary { max-width: 44rem; font-size: .94rem; }
+    .agentops-actions, .panel-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .agentops-actions { margin-top: .9rem; }
+    .agentops-actions .modal-btn, .panel-actions .modal-btn { min-height: 40px; }
+    .agentops-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    .metric-tile { border: 1px solid var(--border); border-radius: 13px; padding: .75rem; background: color-mix(in srgb, var(--sidebar-bg) 72%, transparent); }
+    .metric-tile strong { display: block; font-size: 1.45rem; line-height: 1; }
+    .metric-tile span { color: var(--text-muted); font-size: .74rem; font-weight: 750; }
+    .metric-tile.is-attention strong { color: #fbbf24; }
+    .metric-tile.is-ready strong { color: #34d399; }
+    .agentops-panel { border: 1px solid var(--border); border-radius: 16px; background: var(--card-bg); padding: 1rem; margin-bottom: 1rem; }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: .8rem; }
+    .panel-head h3 { margin: 0; font-size: 1rem; }
+    .panel-head p { margin: .25rem 0 0; color: var(--text-muted); font-size: .82rem; line-height: 1.45; max-width: 46rem; }
+    .fleet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .75rem; }
+    .fleet-card, .mission-card { min-height: 0; }
+    .fleet-card h3, .mission-card h3 { margin: .45rem 0 .35rem; font-size: .98rem; line-height: 1.25; }
+    .fleet-card p, .mission-card p { margin: 0; }
+    .status-pills, .mission-meta { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: .3rem; width: fit-content; padding: .2rem .5rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--tag-bg); color: var(--text-muted); font-size: .68rem; font-weight: 800; letter-spacing: .02em;
+    }
+    .status-pill.is-running { color: #34d399; border-color: rgba(52, 211, 153, .5); background: rgba(52, 211, 153, .12); }
+    .status-pill.is-waiting, .status-pill.is-needs { color: #fbbf24; border-color: rgba(251, 191, 36, .55); background: rgba(251, 191, 36, .12); }
+    .status-pill.is-error { color: #f87171; border-color: rgba(248, 113, 113, .5); background: rgba(248, 113, 113, .12); }
+    .status-pill.is-ready, .status-pill.is-shipped, .status-pill.is-done { color: #34d399; border-color: rgba(52, 211, 153, .5); }
+    .status-pill.is-review { color: #38bdf8; border-color: rgba(56, 189, 248, .5); background: rgba(56, 189, 248, .12); }
+    .fleet-meta, .mission-meta { margin-top: .65rem; color: var(--text-muted); font-size: .74rem; line-height: 1.45; }
+    .fleet-meta { display: grid; gap: .18rem; }
+    .fleet-meta span { overflow-wrap: anywhere; }
+    .fleet-meta strong, .mission-meta strong { color: var(--text); }
+    .fleet-note { margin: .75rem 0 0; color: var(--text-muted); font-size: .78rem; line-height: 1.5; }
+    .fleet-note code { background: var(--tag-bg); border-radius: 5px; padding: .08rem .3rem; color: var(--text); }
+    .mission-board { display: grid; grid-template-columns: repeat(7, minmax(238px, 1fr)); gap: .75rem; overflow-x: auto; padding-bottom: .45rem; scroll-snap-type: x proximity; }
+    .mission-column { scroll-snap-align: start; border: 1px solid var(--border); border-radius: 14px; background: color-mix(in srgb, var(--bg) 52%, transparent); padding: .65rem; min-width: 238px; }
+    .mission-column.is-hidden { display: none; }
+    .mission-column-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin: 0 .15rem .6rem; }
+    .mission-column-head h4 { margin: 0; font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; }
+    .mission-column-head span { color: var(--text-muted); font-size: .72rem; font-weight: 800; border: 1px solid var(--border); border-radius: 999px; padding: .12rem .45rem; }
+    .mission-stack { display: grid; gap: .65rem; }
+    .mission-card { padding: .85rem; }
+    .mission-card:hover { transform: none; }
+    .mission-spec { color: var(--text-muted); font-size: .8rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .mission-skills { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .6rem; }
+    .mission-skills .tag { cursor: default; }
+    .eval-box { margin-top: .7rem; border-top: 1px solid var(--border); padding-top: .65rem; }
+    .eval-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; color: var(--text-muted); font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+    .eval-progress { height: 7px; border-radius: 99px; background: var(--tag-bg); overflow: hidden; margin: .45rem 0 .6rem; }
+    .eval-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #34d399); }
+    .eval-list { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+    .eval-item { display: flex; align-items: flex-start; gap: .45rem; color: var(--text-muted); font-size: .78rem; line-height: 1.35; }
+    .eval-item input { margin-top: .15rem; accent-color: var(--accent); }
+    .eval-item.is-done span { color: var(--text); text-decoration: line-through; text-decoration-color: rgba(52, 211, 153, .65); }
+    .mission-controls { display: grid; gap: .5rem; margin-top: .75rem; }
+    .mission-controls label { display: grid; gap: .25rem; color: var(--text-muted); font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+    .mission-controls select { width: 100%; min-height: 38px; }
+    .mission-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; }
+    .mission-actions .card-action { min-height: 34px; padding: .42rem .58rem; }
+    .mission-actions .card-action:disabled { opacity: .45; cursor: not-allowed; }
+    .board-empty { border: 1px dashed var(--border); border-radius: 12px; padding: .8rem; color: var(--text-muted); font-size: .8rem; line-height: 1.45; background: var(--card-bg); }
+    .template-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: .75rem; }
+    .template-card { border: 1px solid var(--border); border-radius: 13px; padding: .85rem; background: color-mix(in srgb, var(--bg) 45%, transparent); display: flex; flex-direction: column; gap: .55rem; }
+    .template-card h4 { margin: 0; font-size: .92rem; }
+    .template-card p { margin: 0; color: var(--text-muted); font-size: .8rem; line-height: 1.5; }
+    .template-card .modal-btn { align-self: flex-start; margin-top: auto; }
+    .agent-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .agent-form-grid .span-2 { grid-column: 1 / -1; }
+    #modal-agent-import .modal-card, #modal-agent-mission .modal-card { max-height: 90dvh; overflow-y: auto; }
+    @media (max-width: 1100px) { .agentops-hero { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .agentops-hero, .agentops-panel { padding: .85rem; }
+      .agentops-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mission-board { grid-template-columns: repeat(7, minmax(82vw, 1fr)); }
+      .mission-column { min-width: 82vw; }
+      .agent-form-grid { grid-template-columns: 1fr; }
+      .agent-form-grid .span-2 { grid-column: auto; }
+      .mission-actions .card-action { flex: 1 1 auto; }
+    }
+
     /* Sections */
     .dashboard-section { margin-bottom: 2.8rem; scroll-margin-top: 1rem; }
     .dashboard-section.is-hidden, .subgroup.is-hidden, .card.is-filtered { display: none; }
@@ -1017,37 +1140,51 @@
   <canvas id="seasonal-canvas" aria-hidden="true"></canvas>
   <aside id="sidebar">
     <div class="brand-wrapper">
-      <div class="brand">🚀 <span>DashOS-v1.22.0</span></div>
+      <div class="brand">🚀 <span>DashOS-v1.23.0</span></div>
       <button class="mobile-nav-toggle" id="btn-toggle-sidebar" type="button" aria-label="Toggle navigation menu">☰</button>
     </div>
     <div class="brand-garland" id="brand-garland" aria-hidden="true"></div>
-    <p class="brand-note">Launch tools by task, pin the ones you return to, and keep the full directory close at hand.</p>
+    <p class="brand-note">Agent Ops first: dispatch a spec, watch the fleet, then launch the right tool without wading through every cluster.</p>
     <p class="seasonal-greeting" id="seasonal-greeting" aria-live="polite"></p>
-    <nav class="nav-links" aria-label="Dashboard categories">
-      <button class="nav-btn active" type="button" data-section="all" aria-current="page"><span>All Clusters</span></button>
-      <button class="nav-btn" type="button" data-section="favorites"><span>★ Favorites</span> <span class="count" id="cnt-favorites">0</span></button>
-      <button class="nav-btn" type="button" data-section="daily"><span>Daily Core</span> <span class="count" id="cnt-daily">0</span></button>
-      <button class="nav-btn" type="button" data-section="notebook"><span>📓 Notebook</span> <span class="count" id="cnt-notebook">0</span></button>
-      <button class="nav-btn" type="button" data-section="workingon"><span>Working On</span> <span class="count" id="cnt-workingon">0</span></button>
-      <button class="nav-btn" type="button" data-section="personalagents"><span>Personal AI Agents</span> <span class="count" id="cnt-personalagents">0</span></button>
-      <button class="nav-btn" type="button" data-section="bookmarklets"><span>Bookmarklets</span> <span class="count" id="cnt-bookmarklets">0</span></button>
-      <button class="nav-btn" type="button" data-section="inference"><span>Inference</span> <span class="count" id="cnt-inference">0</span></button>
-      <button class="nav-btn" type="button" data-section="freeinference"><span>Free Inference</span> <span class="count" id="cnt-freeinference">0</span></button>
-      <button class="nav-btn" type="button" data-section="xstudio"><span>𝕏 X Studio</span> <span class="count" id="cnt-xstudio">0</span></button>
-      <button class="nav-btn" type="button" data-section="socialmotion"><span>✦ Social Motion</span> <span class="count" id="cnt-socialmotion">0</span></button>
-      <button class="nav-btn" type="button" data-section="video"><span>🎬 Video Creation</span> <span class="count" id="cnt-video">0</span></button>
-      <button class="nav-btn" type="button" data-section="codingagents"><span>Coding Agents</span> <span class="count" id="cnt-codingagents">0</span></button>
-      <button class="nav-btn" type="button" data-section="zerocost"><span>Zero-Cost APIs</span> <span class="count" id="cnt-zerocost">0</span></button>
-      <button class="nav-btn" type="button" data-section="agent"><span>Agents</span> <span class="count" id="cnt-agent">0</span></button>
-      <button class="nav-btn" type="button" data-section="vibe"><span>Vibe Dev</span> <span class="count" id="cnt-vibe">0</span></button>
-      <button class="nav-btn" type="button" data-section="cli"><span>CLI Coding Tools</span> <span class="count" id="cnt-cli">0</span></button>
-      <button class="nav-btn" type="button" data-section="freebie"><span>Free Tier Ops</span> <span class="count" id="cnt-freebie">0</span></button>
-      <button class="nav-btn" type="button" data-section="technews"><span>Tech News</span> <span class="count" id="cnt-technews">0</span></button>
-      <button class="nav-btn" type="button" data-section="research"><span>Trending &amp; Research</span> <span class="count" id="cnt-research">0</span></button>
-      <button class="nav-btn" type="button" data-section="socials"><span>Socials</span> <span class="count" id="cnt-socials">0</span></button>
-      <button class="nav-btn" type="button" data-section="searchsocials"><span>Search Socials</span> <span class="count" id="cnt-searchsocials">0</span></button>
-      <button class="nav-btn" type="button" data-section="revenue"><span>Service Revenue</span> <span class="count" id="cnt-revenue">0</span></button>
-      <button class="nav-btn" type="button" data-section="custom"><span>Custom Tools</span> <span class="count" id="cnt-custom">0</span></button>
+    <nav class="nav-links" aria-label="Dashboard views">
+      <div class="nav-group-label" aria-hidden="true">Mission</div>
+      <button class="nav-btn active" type="button" data-section="agentops" aria-current="page"><span>◎ Agent Ops</span> <span class="count" id="cnt-agentops">0</span></button>
+      <button class="nav-btn" type="button" data-section="launchpad"><span>⌂ Launchpad</span> <span class="count" id="cnt-launchpad">0</span></button>
+      <div class="nav-group-label" aria-hidden="true">Working areas</div>
+      <button class="nav-btn" type="button" data-section="agentscode"><span>▣ Agents &amp; Code</span> <span class="count" id="cnt-agentscode">0</span></button>
+      <button class="nav-btn" type="button" data-section="inferenceinfra"><span>ϟ Inference &amp; Infra</span> <span class="count" id="cnt-inferenceinfra">0</span></button>
+      <button class="nav-btn" type="button" data-section="createpublish"><span>✦ Create &amp; Publish</span> <span class="count" id="cnt-createpublish">0</span></button>
+      <button class="nav-btn" type="button" data-section="libraryresearch"><span>▤ Library &amp; Research</span> <span class="count" id="cnt-libraryresearch">0</span></button>
+      <details class="cluster-browser" id="cluster-browser">
+        <summary>All clusters A–Z<span>Every original section, still searchable</span></summary>
+        <div class="cluster-list">
+          <button class="nav-btn" type="button" data-section="all"><span>All Clusters</span></button>
+          <button class="nav-btn" type="button" data-section="favorites"><span>★ Favorites</span> <span class="count" id="cnt-favorites">0</span></button>
+          <button class="nav-btn" type="button" data-section="daily"><span>Daily Core</span> <span class="count" id="cnt-daily">0</span></button>
+          <button class="nav-btn" type="button" data-section="notebook"><span>📓 Notebook</span> <span class="count" id="cnt-notebook">0</span></button>
+          <button class="nav-btn" type="button" data-section="workingon"><span>Working On</span> <span class="count" id="cnt-workingon">0</span></button>
+          <button class="nav-btn" type="button" data-section="personalagents"><span>Personal AI Agents</span> <span class="count" id="cnt-personalagents">0</span></button>
+          <button class="nav-btn" type="button" data-section="bookmarklets"><span>Bookmarklets</span> <span class="count" id="cnt-bookmarklets">0</span></button>
+          <button class="nav-btn" type="button" data-section="inference"><span>Inference</span> <span class="count" id="cnt-inference">0</span></button>
+          <button class="nav-btn" type="button" data-section="freeinference"><span>Free Inference</span> <span class="count" id="cnt-freeinference">0</span></button>
+          <button class="nav-btn" type="button" data-section="xstudio"><span>𝕏 X Studio</span> <span class="count" id="cnt-xstudio">0</span></button>
+          <button class="nav-btn" type="button" data-section="socialmotion"><span>✦ Social Motion</span> <span class="count" id="cnt-socialmotion">0</span></button>
+          <button class="nav-btn" type="button" data-section="video"><span>🎬 Video Creation</span> <span class="count" id="cnt-video">0</span></button>
+          <button class="nav-btn" type="button" data-section="codingagents"><span>Coding Agents</span> <span class="count" id="cnt-codingagents">0</span></button>
+          <button class="nav-btn" type="button" data-section="zerocost"><span>Zero-Cost APIs</span> <span class="count" id="cnt-zerocost">0</span></button>
+          <button class="nav-btn" type="button" data-section="agent"><span>Agents</span> <span class="count" id="cnt-agent">0</span></button>
+          <button class="nav-btn" type="button" data-section="vibe"><span>Vibe Dev</span> <span class="count" id="cnt-vibe">0</span></button>
+          <button class="nav-btn" type="button" data-section="cli"><span>CLI Coding Tools</span> <span class="count" id="cnt-cli">0</span></button>
+          <button class="nav-btn" type="button" data-section="freebie"><span>Free Tier Ops</span> <span class="count" id="cnt-freebie">0</span></button>
+          <button class="nav-btn" type="button" data-section="technews"><span>Tech News</span> <span class="count" id="cnt-technews">0</span></button>
+          <button class="nav-btn" type="button" data-section="research"><span>Trending &amp; Research</span> <span class="count" id="cnt-research">0</span></button>
+          <button class="nav-btn" type="button" data-section="socials"><span>Socials</span> <span class="count" id="cnt-socials">0</span></button>
+          <button class="nav-btn" type="button" data-section="searchsocials"><span>Search Socials</span> <span class="count" id="cnt-searchsocials">0</span></button>
+          <button class="nav-btn" type="button" data-section="revenue"><span>Service Revenue</span> <span class="count" id="cnt-revenue">0</span></button>
+          <button class="nav-btn" type="button" data-section="custom"><span>Custom Tools</span> <span class="count" id="cnt-custom">0</span></button>
+        </div>
+      </details>
+      <p class="nav-search-hint">Tip: press <kbd>/</kbd> and search any mission, tool, agent, skill, or tag.</p>
     </nav>
     <div class="sidebar-footer">
       <a class="prev-dashboard" href="archive/index-previous.html" aria-label="Open the previous dashboard (CommandOS v1.3), now kept in the archive" title="Open the previous dashboard layout (CommandOS v1.3) from the archive"><span class="prev-icon" aria-hidden="true">↩</span><span class="prev-label">Previous dashboard</span><span class="prev-version" aria-hidden="true">v1.3</span></a>
@@ -1063,8 +1200,8 @@
   <main>
     <header>
       <div class="search-wrapper">
-        <label class="sr-only" for="global-search">Search tools, tasks, tags, and descriptions</label>
-        <input type="search" class="search-bar" id="global-search" placeholder="Search tools, tasks, or tags…" autocomplete="off" />
+        <label class="sr-only" for="global-search">Search missions, fleet sessions, tools, tasks, tags, and descriptions</label>
+        <input type="search" class="search-bar" id="global-search" placeholder="Search missions, agents, skills, tools, or tags…" autocomplete="off" />
         <button class="clear-search" id="clear-search" type="button" aria-label="Clear search">Clear</button>
         <span class="search-shortcut">/</span>
       </div>
@@ -1085,7 +1222,8 @@
         <p>Your personal launchpad for tools, workflows, research, and quick notes. Dashboard settings live in this browser. Only Scratchpad notes have optional GitHub sync; feeds and inference panels are not synced to a repository.</p>
         <h3>Explore, find, and organize</h3>
         <ul>
-          <li><strong>All Clusters / Daily Core:</strong> Browse grouped tools or start with daily essentials. Choose a cluster in the sidebar (bottom navigation on phones); the menu button expands mobile navigation.</li>
+          <li><strong>Agent Ops (default):</strong> Mission control for agent work. Create a mission with spec, skills, and eval rubric; copy a dispatch prompt for Claude Code, Antigravity, Arena, Codex, Jules, or another lane; track it through Spec → Running → Needs you → Review/Eval → Ship-ready → Shipped. Ship stays disabled until the rubric passes. Import fleet status from pasted JSON, a Claude Code JSONL transcript, Antigravity-style metadata, or <code>agent-status.json</code> in the connected GitHub scratch repo. Shortcuts: <kbd>Alt</kbd>+<kbd>O</kbd> Agent Ops, <kbd>Alt</kbd>+<kbd>L</kbd> Launchpad, <kbd>Alt</kbd>+<kbd>N</kbd> new mission.</li>
+          <li><strong>Launchpad / Daily Core:</strong> Favorites, recent launches, workflows, and familiar daily services. The five working areas (Agents &amp; Code, Inference &amp; Infra, Create &amp; Publish, Library &amp; Research) group the old clusters; open <strong>All clusters A–Z</strong> in the sidebar for any original section. Search from Agent Ops searches missions, fleet sessions, and tools everywhere.</li>
           <li><strong>Search:</strong> Type tool names, descriptions, tasks, or tags in the top search bar. Press / to focus it; Clear resets the filter.</li>
           <li><strong>Tool cards:</strong> Open a tool, copy its URL, expand its details or workflow, and use its task-specific launch links. External services have their own accounts, pricing, and availability.</li>
           <li><strong>Favorites:</strong> Star useful cards and open Favorites to find them again. Custom Tool adds your own named URL and description; use its card controls to maintain it.</li>
@@ -2003,6 +2141,93 @@
       </div>
     </dialog>
 
+    <!-- Agent Ops dialogs: mission editor and fleet-status import. Missions are local-first; fleet
+         imports accept pasted JSON, a Claude Code transcript (.jsonl), Antigravity-style metadata JSON,
+         or agent-status.json from the connected GitHub scratch repo. -->
+    <dialog id="modal-agent-mission" class="modal modal-wide" aria-labelledby="agent-mission-title">
+      <form id="agent-mission-form" class="modal-card">
+        <h3 class="modal-title" id="agent-mission-title">New mission</h3>
+        <p class="modal-hint">Write the spec once, attach the skills and rubric, then copy a dispatch prompt into Claude Code, Antigravity, Arena, Codex, Jules, or any other agent.</p>
+        <input type="hidden" id="agent-mission-id" />
+        <label class="form-label">Mission title *
+          <input type="text" id="agent-mission-name" class="form-input" maxlength="140" required placeholder="Ship the API change with evals green" />
+        </label>
+        <div class="agent-form-grid">
+          <label class="form-label">Assigned agent / fleet lane
+            <select id="agent-mission-agent" class="form-input">
+              <option>Claude Code</option>
+              <option>Antigravity</option>
+              <option>Arena Agent</option>
+              <option>Codex</option>
+              <option>Jules</option>
+              <option>Devin</option>
+              <option>OpenHands</option>
+              <option>Custom / manual fleet</option>
+            </select>
+          </label>
+          <label class="form-label">Status
+            <select id="agent-mission-status" class="form-input">
+              <option value="spec">Spec</option>
+              <option value="queued">Queued</option>
+              <option value="running">Running</option>
+              <option value="needs">Needs you</option>
+              <option value="review">Review / Eval</option>
+              <option value="ready">Ship-ready</option>
+              <option value="shipped">Shipped</option>
+            </select>
+          </label>
+          <label class="form-label">Repo / workspace
+            <input type="text" id="agent-mission-repo" class="form-input" maxlength="180" placeholder="aacareq/dash · /Users/you/code/dash" />
+          </label>
+          <label class="form-label">Evidence link (PR, issue, run, doc)
+            <input type="url" id="agent-mission-link" class="form-input" maxlength="2048" placeholder="https://github.com/owner/repo/pull/123" />
+          </label>
+        </div>
+        <label class="form-label">Spec / acceptance criteria
+          <textarea id="agent-mission-spec" class="form-input scratch-textarea" rows="5" maxlength="6000" placeholder="Goal:&#10;Context:&#10;Acceptance criteria:&#10;- &#10;Out of scope:"></textarea>
+        </label>
+        <label class="form-label">Skills (comma separated)
+          <input type="text" id="agent-mission-skills" class="form-input" maxlength="600" placeholder="spec-writing, frontend, evals, rubrics, tests" />
+        </label>
+        <label class="form-label">Eval rubric — one criterion per line
+          <textarea id="agent-mission-eval" class="form-input scratch-textarea" rows="4" maxlength="4000" placeholder="- [ ] Tests pass&#10;- [ ] Diff stays inside scope&#10;- [ ] Human-readable summary + risks"></textarea>
+        </label>
+        <label class="form-label">Notes / blockers
+          <textarea id="agent-mission-notes" class="form-input scratch-textarea" rows="3" maxlength="3000" placeholder="Waiting on API keys, review links, decisions…"></textarea>
+        </label>
+        <p class="status-msg" id="agent-mission-form-status" role="status" aria-live="polite"></p>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn cancel" data-close-modal>Cancel</button>
+          <button type="submit" class="modal-btn submit" id="agent-mission-save">Save mission</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="modal-agent-import" class="modal modal-wide" aria-labelledby="agent-import-title">
+      <div class="modal-card">
+        <h3 class="modal-title" id="agent-import-title">Fleet status import</h3>
+        <p class="modal-hint">Agent Ops reads three local-first paths: <strong>GitHub</strong> <code>agent-status.json</code> in your connected scratch repo, pasted JSON/JSONL, or a transcript file you choose. Files are parsed in this browser; only the explicit GitHub buttons talk to GitHub.</p>
+        <div class="modal-actions" style="justify-content:flex-start; flex-wrap:wrap; margin-top:0;">
+          <button type="button" class="modal-btn submit" id="agent-fleet-github">Load GitHub fleet status</button>
+          <button type="button" class="modal-btn cancel" id="agent-ops-load-github">Load board from GitHub</button>
+          <button type="button" class="modal-btn cancel" id="agent-ops-save-github">Save board to GitHub</button>
+          <button type="button" class="modal-btn cancel" id="agent-fleet-clear">Clear imported fleet</button>
+        </div>
+        <label class="form-label">Paste agent status JSON, Antigravity metadata JSON, or a Claude Code transcript (.jsonl)
+          <textarea id="agent-fleet-json" class="form-input scratch-textarea" rows="7" spellcheck="false" placeholder='{"generatedAt":"2026-12-25T18:00:00Z","sessions":[{"agent":"Claude Code","name":"dash","model":"claude-sonnet","status":"running","task":"Refactor the API","cwd":"/Users/you/code/dash","branch":"arena/refactor","updatedAt":"2026-12-25T17:59:00Z"}]}'></textarea>
+        </label>
+        <label class="form-label">Or choose a status/transcript file
+          <input type="file" id="agent-fleet-file" class="form-input" accept=".json,.jsonl,application/json,text/plain" />
+        </label>
+        <p class="modal-hint">Claude Code keeps JSONL transcripts under <code>~/.claude/projects/&lt;project&gt;/&lt;session-id&gt;.jsonl</code>. Antigravity can expose live metadata (cwd, model, usage, state) from its local server/Agent View — paste that JSON here. See <code>docs/agent-ops.md</code> for hook and GitHub-bridge sketches.</p>
+        <p class="status-msg" id="agent-fleet-status" role="status" aria-live="polite"></p>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn cancel" data-close-modal>Close</button>
+          <button type="button" class="modal-btn submit" id="agent-fleet-parse">Import into Agent Ops</button>
+        </div>
+      </div>
+    </dialog>
+
     <div id="search-meta" class="search-meta" aria-live="polite"></div>
     <div id="workspace-feed"></div>
   </main>
@@ -2636,8 +2861,394 @@
     let recentLaunches = [];
 
     const defaultFavorites = ["daily:github", "inference:gemini", "inference:arena-ai", "inference:claude"];
-    const state = { activeSection: "all", query: "", favorites: new Set(), theme: "dark", sectionQueries: {} };
+    const state = { activeSection: "agentops", query: "", favorites: new Set(), theme: "dark", sectionQueries: {} };
     const slugify = value => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+    /*
+      IA v2: Agent Ops is the default surface. The old 22 clusters are not deleted — they are grouped
+      behind five working areas (Agents & Code, Inference & Infra, Create & Publish, Library & Research,
+      plus Launchpad) and remain individually reachable from the collapsed A–Z cluster browser.
+    */
+    const VIEW_GROUPS = {
+      agentops: [],
+      launchpad: ["daily"],
+      agentscode: ["personalagents", "bookmarklets", "codingagents", "agent", "vibe", "cli"],
+      inferenceinfra: ["inference", "freeinference", "zerocost", "freebie"],
+      createpublish: ["xstudio", "socialmotion", "video", "socials", "searchsocials", "revenue"],
+      libraryresearch: ["notebook", "workingon", "technews", "research", "custom"]
+    };
+    const VIEW_META = {
+      agentops: { title: "Agent Ops", summary: "Mission control for specs, swarms, evals, and ship gates." },
+      launchpad: { title: "Launchpad", summary: "Favorites, recent launches, workflows, and Daily Core." },
+      agentscode: { title: "Agents & Code", summary: "Personal agents, coding agents, pipelines, prototypes, and one-click session launchers." },
+      inferenceinfra: { title: "Inference & Infra", summary: "Models, free inference, zero-cost APIs, and infrastructure free tiers." },
+      createpublish: { title: "Create & Publish", summary: "X Studio, motion/video studios, social publishing, and revenue surfaces." },
+      libraryresearch: { title: "Library & Research", summary: "Notebook, in-page work tools, feeds, trending research, and custom shortcuts." }
+    };
+    const AGENT_OPS_KEY = "dash-agent-ops-v1";
+    const AGENT_FLEET_KEY = "dash-agent-fleet-v1";
+    const AGENT_OPS_GITHUB_PATH = "agent-ops.json";
+    const AGENT_FLEET_GITHUB_PATH = "agent-status.json";
+    const MISSION_STATUSES = [
+      { id: "spec", label: "Spec", hint: "Write the outcome before dispatch" },
+      { id: "queued", label: "Queued", hint: "Ready to hand to an agent" },
+      { id: "running", label: "Running", hint: "An agent/session is working" },
+      { id: "needs", label: "Needs you", hint: "Blocked on a human decision" },
+      { id: "review", label: "Review / Eval", hint: "Check the rubric before shipping" },
+      { id: "ready", label: "Ship-ready", hint: "Rubric passed; ship when ready" },
+      { id: "shipped", label: "Shipped", hint: "Done and evidence-linked" }
+    ];
+    const MISSION_STATUS_IDS = new Set(MISSION_STATUSES.map(status => status.id));
+    const AGENT_OPTIONS = ["Claude Code", "Antigravity", "Arena Agent", "Codex", "Jules", "Devin", "OpenHands", "Custom / manual fleet"];
+    const FLEET_STATUS_IDS = new Set(["running", "waiting", "done", "error", "idle", "unknown"]);
+    let agentMissions = [];
+    let agentSessions = [];
+    let agentFleetSource = "Manual fleet derived from missions";
+    let agentFleetUpdatedAt = "";
+
+    function missionStatusLabel(statusId) {
+      const status = MISSION_STATUSES.find(item => item.id === statusId);
+      return status ? status.label : "Spec";
+    }
+    function agentText(value, max = 300, fallback = "") {
+      if (typeof value !== "string") return fallback;
+      const text = value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+      return text.length > max ? `${text.slice(0, max - 1)}…` : (text || fallback);
+    }
+    function agentList(value, maxItems = 24, maxLength = 72) {
+      const raw = Array.isArray(value) ? value : (typeof value === "string" ? value.split(/[,\n]/) : []);
+      const seen = new Set();
+      const items = [];
+      raw.forEach(entry => {
+        const text = agentText(String(entry ?? ""), maxLength);
+        const key = text.toLowerCase();
+        if (!text || seen.has(key)) return;
+        seen.add(key);
+        items.push(text);
+      });
+      return items.slice(0, maxItems);
+    }
+    function normalizeEvalItems(value) {
+      const raw = Array.isArray(value) ? value : (typeof value === "string" ? value.split(/\n/) : []);
+      const items = [];
+      raw.forEach(entry => {
+        let label = "";
+        let done = false;
+        if (entry && typeof entry === "object") {
+          label = agentText(entry.label || entry.text || entry.name || "", 220);
+          done = Boolean(entry.done || entry.passed || entry.checked);
+        } else {
+          let text = String(entry ?? "").trim();
+          const markdown = text.match(/^[-*]\s*\[([ xX✓✔])\]\s*(.+)$/);
+          if (markdown) {
+            done = /[xX✓✔]/.test(markdown[1]);
+            text = markdown[2];
+          } else {
+            text = text.replace(/^[-*]\s*/, "");
+            done = /^(done|pass|passed|✓|✔)\b/i.test(text);
+          }
+          label = agentText(text, 220);
+        }
+        if (label) items.push({ label, done });
+      });
+      return items.slice(0, 40);
+    }
+    function safeAgentLink(value) {
+      const text = agentText(value, 2048);
+      if (!text) return "";
+      if (isSafeCustomToolUrl(text)) return text;
+      return isSafeRecentLaunchUrl(text) ? text : "";
+    }
+    function normalizeMission(record, index = 0) {
+      if (!record || typeof record !== "object" || Array.isArray(record)) return null;
+      const title = agentText(record.title || record.name || record.mission || "", 140);
+      if (!title) return null;
+      const status = MISSION_STATUS_IDS.has(record.status) ? record.status : "spec";
+      const requestedId = agentText(record.id || "", 100);
+      const id = /^[A-Za-z0-9_-]{1,100}$/.test(requestedId) ? requestedId : `mission-${Date.now().toString(36)}-${index}`;
+      const createdAt = Number.isFinite(record.createdAt) ? record.createdAt : Date.now();
+      return {
+        id,
+        title,
+        agent: agentText(record.agent || record.lane || "Claude Code", 80, "Claude Code"),
+        status,
+        repo: agentText(record.repo || record.workspace || record.cwd || "", 220),
+        link: safeAgentLink(record.link || record.url || ""),
+        spec: agentText(record.spec || record.acceptance || record.goal || "", 6000),
+        skills: agentList(record.skills || record.tags || []),
+        eval: normalizeEvalItems(record.eval || record.rubric || record.checks || []),
+        notes: agentText(record.notes || record.blockers || "", 3000),
+        createdAt,
+        updatedAt: Number.isFinite(record.updatedAt) ? record.updatedAt : createdAt
+      };
+    }
+    function normalizeMissions(records) {
+      const missions = [];
+      const seen = new Set();
+      let invalidCount = 0;
+      (Array.isArray(records) ? records : []).forEach((record, index) => {
+        const mission = normalizeMission(record, index);
+        if (!mission || seen.has(mission.id)) { invalidCount += 1; return; }
+        seen.add(mission.id);
+        missions.push(mission);
+      });
+      return { missions, invalidCount };
+    }
+    function firstFleetField(record, keys) {
+      for (const key of keys) {
+        const value = record ? record[key] : "";
+        if (typeof value === "string" && value.trim()) return value;
+        if (typeof value === "number" && Number.isFinite(value)) return String(value);
+      }
+      return "";
+    }
+    function normalizeFleetStatus(value) {
+      const raw = String(value || "").toLowerCase();
+      if (/run|working|active|busy/.test(raw)) return "running";
+      if (/wait|needs|blocked|approval|question/.test(raw)) return "waiting";
+      if (/error|fail|crash/.test(raw)) return "error";
+      if (/done|complete|finished|shipped/.test(raw)) return "done";
+      if (/idle|sleep|offline/.test(raw)) return "idle";
+      return "unknown";
+    }
+    function normalizeSession(record, index = 0) {
+      if (!record || typeof record !== "object" || Array.isArray(record)) return null;
+      const agent = agentText(firstFleetField(record, ["agent", "tool", "runner", "lane"]) || "Agent", 80, "Agent");
+      const name = agentText(firstFleetField(record, ["name", "project", "title", "session", "workspaceName"]) || "", 140);
+      const cwd = agentText(firstFleetField(record, ["cwd", "workspace", "repo", "path"]) || "", 260);
+      const fallbackName = name || (cwd ? cwd.split(/[\\/]/).filter(Boolean).pop() : "") || `${agent} session`;
+      const requestedId = agentText(firstFleetField(record, ["id", "sessionId", "session_id", "conversationId", "conversation_id"]) || "", 120);
+      const id = requestedId || `${slugify(agent) || "agent"}:${slugify(fallbackName)}:${index}`;
+      const tokensRaw = firstFleetField(record, ["tokens", "tokenUsage", "totalTokens", "usage"]);
+      let tokens = "";
+      if (/^\d+$/.test(tokensRaw)) tokens = Number(tokensRaw).toLocaleString();
+      else if (tokensRaw) tokens = agentText(tokensRaw, 60);
+      const updatedRaw = firstFleetField(record, ["updatedAt", "timestamp", "time", "lastSeen"]) || "";
+      const updatedMs = Date.parse(updatedRaw);
+      return {
+        id,
+        agent,
+        name: fallbackName,
+        model: agentText(firstFleetField(record, ["model", "modelId", "model_id"]) || "", 100),
+        status: FLEET_STATUS_IDS.has(record.status) ? record.status : normalizeFleetStatus(firstFleetField(record, ["status", "state", "phase"])),
+        task: agentText(firstFleetField(record, ["task", "currentTask", "prompt", "objective", "goal"]) || "", 500),
+        detail: agentText(firstFleetField(record, ["detail", "summary", "lastAction", "message", "output"]) || "", 700),
+        cwd,
+        branch: agentText(firstFleetField(record, ["branch", "gitBranch"]) || "", 120),
+        url: safeAgentLink(firstFleetField(record, ["url", "link", "sessionUrl"]) || ""),
+        tokens,
+        updatedAt: Number.isFinite(updatedMs) ? new Date(updatedMs).toISOString() : agentText(updatedRaw, 60)
+      };
+    }
+    function normalizeSessions(records) {
+      const sessions = [];
+      const seen = new Set();
+      let invalidCount = 0;
+      (Array.isArray(records) ? records : []).forEach((record, index) => {
+        const session = normalizeSession(record, index);
+        if (!session || seen.has(session.id)) { invalidCount += 1; return; }
+        seen.add(session.id);
+        sessions.push(session);
+      });
+      return { sessions: sessions.slice(0, 60), invalidCount };
+    }
+    function textFromContent(content) {
+      if (typeof content === "string") return content;
+      if (!Array.isArray(content)) return "";
+      return content.map(block => {
+        if (typeof block === "string") return block;
+        if (!block || typeof block !== "object") return "";
+        if (typeof block.text === "string") return block.text;
+        if (block.type === "tool_use") return "";
+        if (block.type === "tool_result" && typeof block.content === "string") return "";
+        return "";
+      }).filter(Boolean).join("\n").trim();
+    }
+    function summarizeAgentTranscript(text, sourceName = "transcript") {
+      const lines = String(text || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      const events = [];
+      lines.forEach(line => {
+        try { events.push(JSON.parse(line)); } catch (error) { /* tolerate blank/corrupt lines in a local snapshot */ }
+      });
+      if (!events.length) return null;
+      let sessionId = "";
+      let cwd = "";
+      let branch = "";
+      let model = "";
+      let lastUserPrompt = "";
+      let lastAssistantText = "";
+      let lastTool = "";
+      let totalTokens = 0;
+      let updatedAt = "";
+      events.forEach(event => {
+        if (!event || typeof event !== "object") return;
+        sessionId = event.sessionId || event.session_id || sessionId;
+        cwd = event.cwd || cwd;
+        branch = event.gitBranch || event.branch || branch;
+        updatedAt = event.timestamp || updatedAt;
+        const message = event.message || {};
+        model = message.model || event.model || model;
+        const usage = message.usage || event.usage || {};
+        ["input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"].forEach(key => {
+          if (Number.isFinite(usage[key])) totalTokens += usage[key];
+        });
+        const contentText = textFromContent(message.content ?? event.content);
+        if (event.type === "user" && contentText) lastUserPrompt = contentText;
+        if (event.type === "assistant" && contentText) lastAssistantText = contentText;
+        if (Array.isArray(message.content)) {
+          message.content.forEach(block => {
+            if (block && block.type === "tool_use") {
+              const input = block.input || {};
+              const target = input.file_path || input.path || input.filename || "";
+              lastTool = `${block.name || "tool"}${target ? ` · ${target}` : ""}`;
+            }
+          });
+        }
+      });
+      const project = cwd ? cwd.split(/[\\/]/).filter(Boolean).pop() : "";
+      const name = project || sourceName.replace(/\.[^.]+$/, "") || "Claude Code session";
+      return normalizeSession({
+        id: sessionId ? `claude-code:${sessionId}` : "",
+        agent: "Claude Code",
+        name,
+        model,
+        status: "idle",
+        task: lastUserPrompt || lastAssistantText || "Imported Claude Code transcript snapshot",
+        detail: lastTool ? `Last tool: ${lastTool}` : "Transcript snapshot imported locally — open Claude Code for live state.",
+        cwd,
+        branch,
+        tokens: totalTokens ? String(totalTokens) : "",
+        updatedAt
+      }, 0);
+    }
+    function parseAgentStatusText(text, sourceName = "pasted status") {
+      const raw = String(text || "").trim();
+      if (!raw) throw new Error("Paste status JSON or choose a status/transcript file first.");
+      try {
+        const parsed = JSON.parse(raw);
+        const list = Array.isArray(parsed)
+          ? parsed
+          : (Array.isArray(parsed.sessions) ? parsed.sessions : (Array.isArray(parsed.agents) ? parsed.agents : [parsed]));
+        const looksLikeTranscript = list.some(item => item && (item.type === "user" || item.type === "assistant") && (item.message || item.sessionId || item.cwd));
+        if (looksLikeTranscript) {
+          const session = summarizeAgentTranscript(raw, sourceName);
+          if (!session) throw new Error("No readable agent sessions were found in that transcript.");
+          return { sessions: [session], generatedAt: session.updatedAt || "" };
+        }
+        const { sessions, invalidCount } = normalizeSessions(list);
+        if (!sessions.length) throw new Error(`No readable agent sessions were found${invalidCount ? ` (${invalidCount} invalid record${invalidCount === 1 ? "" : "s"} skipped)` : ""}.`);
+        return { sessions, generatedAt: agentText(parsed.generatedAt || parsed.updatedAt || "", 60) };
+      } catch (jsonError) {
+        const session = summarizeAgentTranscript(raw, sourceName);
+        if (session) return { sessions: [session], generatedAt: session.updatedAt || "" };
+        throw jsonError instanceof Error ? jsonError : new Error("That status import could not be parsed.");
+      }
+    }
+    function defaultAgentMissions() {
+      const now = Date.now();
+      return [
+        {
+          id: "example-spec-to-ship",
+          title: "[Example] Ship an agent-ready spec",
+          agent: "Claude Code",
+          status: "running",
+          repo: "aacareq/dash",
+          link: "https://github.com/aacareq/dash",
+          spec: "Goal: turn a rough idea into a mission with acceptance criteria, assigned agent, and rubric.\nAcceptance: dispatch prompt copies cleanly; blocked state is obvious; ship requires the rubric.",
+          skills: ["spec-writing", "agent-ops", "rubrics"],
+          eval: [
+            { label: "Spec names the outcome and non-goals", done: true },
+            { label: "Agent can act without asking for missing context", done: true },
+            { label: "Tests/evals cover the acceptance criteria", done: false },
+            { label: "Summary includes evidence, risks, and next step", done: false }
+          ],
+          notes: "Example mission — edit or delete it.",
+          createdAt: now - 86400000,
+          updatedAt: now - 3600000
+        },
+        {
+          id: "example-fleet-visibility",
+          title: "[Example] Make the local fleet visible",
+          agent: "Antigravity",
+          status: "needs",
+          repo: "local-workstation",
+          link: "https://antigravity.google.com/remote/",
+          spec: "Goal: surface what Claude Code and Antigravity are doing without babysitting terminals.\nAcceptance: imported status shows agent, project, model, current task, branch, and updated time.",
+          skills: ["claude-code-transcripts", "antigravity", "observability"],
+          eval: [
+            { label: "A session status imports from JSON, JSONL, or GitHub agent-status.json", done: true },
+            { label: "Stale snapshots are labeled as snapshots, not live telemetry", done: false },
+            { label: "No transcript content is uploaded by the dashboard", done: true }
+          ],
+          notes: "Needs your first real fleet-status source.",
+          createdAt: now - 43200000,
+          updatedAt: now - 1800000
+        }
+      ].map((mission, index) => normalizeMission(mission, index)).filter(Boolean);
+    }
+    function loadAgentOpsState() {
+      try {
+        const rawMissions = localStorage.getItem(AGENT_OPS_KEY);
+        if (rawMissions === null) {
+          agentMissions = defaultAgentMissions();
+          saveAgentMissions();
+        } else {
+          agentMissions = normalizeMissions(JSON.parse(rawMissions)).missions;
+        }
+      } catch (error) {
+        agentMissions = [];
+      }
+      try {
+        const rawSessions = localStorage.getItem(AGENT_FLEET_KEY);
+        if (rawSessions) {
+          const stored = JSON.parse(rawSessions);
+          agentSessions = normalizeSessions(Array.isArray(stored) ? stored : stored.sessions).sessions;
+          agentFleetSource = agentSessions.length ? "Imported fleet status (saved locally)" : "Manual fleet derived from missions";
+          agentFleetUpdatedAt = agentText(Array.isArray(stored) ? "" : stored.generatedAt || "", 60);
+        }
+      } catch (error) {
+        agentSessions = [];
+        agentFleetSource = "Manual fleet derived from missions";
+      }
+    }
+    function saveAgentMissions() {
+      try { localStorage.setItem(AGENT_OPS_KEY, JSON.stringify(agentMissions)); } catch (error) { /* local board is optional when storage is unavailable */ }
+    }
+    function saveAgentSessions() {
+      try { localStorage.setItem(AGENT_FLEET_KEY, JSON.stringify({ generatedAt: agentFleetUpdatedAt, sessions: agentSessions })); } catch (error) { /* imported fleet remains in-memory only */ }
+    }
+    function missionById(id) { return agentMissions.find(mission => mission.id === id) || null; }
+    function missionEvalProgress(mission) {
+      const total = mission?.eval?.length || 0;
+      const done = mission?.eval?.filter(item => item.done).length || 0;
+      return { done, total, complete: total === 0 || done === total, ratio: total ? done / total : 1 };
+    }
+    function missionCanShip(mission) {
+      return Boolean(mission) && mission.status !== "shipped" && ["review", "ready"].includes(mission.status) && missionEvalProgress(mission).complete;
+    }
+    function buildDispatchPrompt(mission) {
+      const lines = [
+        `You are ${mission.agent || "the assigned coding agent"}. Work on this mission end-to-end unless blocked.`,
+        "",
+        `MISSION: ${mission.title || "(untitled)"}`
+      ];
+      if (mission.repo) lines.push(`WORKSPACE: ${mission.repo}`);
+      lines.push("", "SPEC / ACCEPTANCE CRITERIA:", mission.spec || "(Add the goal, context, acceptance criteria, and out-of-scope items.)");
+      if (mission.skills?.length) lines.push("", `SKILLS TO APPLY: ${mission.skills.join(", ")}`);
+      lines.push("", "EVAL RUBRIC — pass every item before claiming done:");
+      if (mission.eval?.length) mission.eval.forEach(item => lines.push(`- [${item.done ? "x" : " "}] ${item.label}`));
+      else lines.push("- [ ] Relevant tests/evals pass", "- [ ] Diff matches the spec", "- [ ] Final summary includes evidence and risks");
+      if (mission.notes) lines.push("", `NOTES/BLOCKERS: ${mission.notes}`);
+      if (mission.link) lines.push("", `EVIDENCE LINK: ${mission.link}`);
+      lines.push("", "WORKFLOW: plan briefly, make the smallest correct change, run the relevant tests/evals, inspect the diff, then report changed files, eval evidence, risks, and the next step. Do not say \"done\" until the rubric passes.");
+      return lines.join("\n");
+    }
+    const AGENT_TEMPLATES = {
+      spec: `SPEC\nGoal: \nContext / links: \nAcceptance criteria:\n- \nOut of scope:\nRisks / unknowns:`,
+      skill: `SKILL BRIEF\nName: \nUse when: \nInputs needed: \nProcedure:\n1. \n2. \n3. \nTools/files allowed: \nFailure modes + fallback: \nOutput format: `,
+      eval: `EVAL PLAN\nEval question: What would prove this worked?\nCases:\n- happy path: \n- edge case: \n- regression: \nAutomatic checks: \nHuman checks: \nEvidence to capture: diff / tests / logs / screenshots`,
+      rubric: `SHIP RUBRIC\n- [ ] Acceptance criteria verified\n- [ ] Tests/evals pass and evidence is linked\n- [ ] Diff is scoped; no unrelated rewrites\n- [ ] Docs/help updated when behavior changed\n- [ ] Risks, assumptions, and follow-ups are explicit`
+    };
     // Keep the personal agents bookmarklet first, then Scratchpad, Notes, and the remaining bookmarklets.
     // Pinned cards reuse the definitions in their original clusters and never duplicate saved favorites.
     const scratchpadCard = database.workingon.items.find(item => item.modal === "modal-scratchpad");
@@ -2787,6 +3398,7 @@
         customTools = [];
         recentLaunches = [];
       }
+      loadAgentOpsState();
       applyTheme();
     }
 
@@ -2863,6 +3475,7 @@
         favorites: [...state.favorites],
         theme: state.theme,
         customTools: customTools,
+        agentOps: { missions: agentMissions, sessions: agentSessions, fleetSource: agentFleetSource, fleetUpdatedAt: agentFleetUpdatedAt },
         exportedAt: new Date().toISOString()
       };
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(config, null, 2));
@@ -2893,6 +3506,18 @@
           skippedCustomTools = normalizedCustom.invalidCount;
           saveCustomTools();
           mergeCustomTools();
+        }
+        if (config.agentOps && typeof config.agentOps === "object") {
+          if (Array.isArray(config.agentOps.missions)) {
+            agentMissions = normalizeMissions(config.agentOps.missions).missions;
+            saveAgentMissions();
+          }
+          if (Array.isArray(config.agentOps.sessions)) {
+            agentSessions = normalizeSessions(config.agentOps.sessions).sessions;
+            agentFleetSource = agentText(config.agentOps.fleetSource || "Imported fleet status (from config)", 120, "Imported fleet status (from config)");
+            agentFleetUpdatedAt = agentText(config.agentOps.fleetUpdatedAt || "", 60);
+            saveAgentSessions();
+          }
         }
         renderDashboard();
         applyFilters();
@@ -3187,6 +3812,411 @@
       return favoriteSection;
     }
 
+    function makeStatusPill(text, className = "") {
+      const pill = document.createElement("span");
+      pill.className = `status-pill ${className}`.trim();
+      pill.textContent = text;
+      return pill;
+    }
+    function fleetStatusLabel(status) {
+      return { running: "Running", waiting: "Waiting / needs you", done: "Done", error: "Error", idle: "Idle / snapshot", unknown: "Unknown" }[status] || "Unknown";
+    }
+    function getFleetSessionsForDisplay() {
+      if (agentSessions.length) return agentSessions;
+      return agentMissions
+        .filter(mission => ["queued", "running", "needs", "review"].includes(mission.status))
+        .map(mission => ({
+          id: `mission:${mission.id}`,
+          agent: mission.agent,
+          name: mission.title,
+          model: "",
+          status: mission.status === "running" ? "running" : (mission.status === "needs" || mission.status === "review" ? "waiting" : "idle"),
+          task: agentText(mission.spec.replace(/\s+/g, " "), 320),
+          detail: mission.notes || missionStatusLabel(mission.status),
+          cwd: mission.repo,
+          branch: "",
+          url: mission.link,
+          tokens: "",
+          updatedAt: mission.updatedAt ? new Date(mission.updatedAt).toISOString() : ""
+        }));
+    }
+    function makeFleetCard(session) {
+      const card = document.createElement("article");
+      card.className = "card fleet-card";
+      card.dataset.id = `fleet:${session.id}`;
+      card.dataset.search = [session.agent, session.name, session.model, session.status, fleetStatusLabel(session.status), session.task, session.detail, session.cwd, session.branch, session.tokens].join(" ").toLowerCase();
+      const pills = document.createElement("div");
+      pills.className = "status-pills";
+      pills.append(makeStatusPill(session.agent, ""), makeStatusPill(fleetStatusLabel(session.status), `is-${session.status}`));
+      card.appendChild(pills);
+      const title = document.createElement("h3");
+      title.textContent = session.name;
+      card.appendChild(title);
+      if (session.task || session.detail) {
+        const body = document.createElement("p");
+        body.className = "card-desc";
+        body.textContent = session.task || session.detail;
+        card.appendChild(body);
+      }
+      const meta = document.createElement("div");
+      meta.className = "fleet-meta";
+      const addMeta = (label, value) => {
+        if (!value) return;
+        const row = document.createElement("span");
+        const strong = document.createElement("strong");
+        strong.textContent = `${label}: `;
+        row.append(strong, document.createTextNode(value));
+        meta.appendChild(row);
+      };
+      addMeta("Model", session.model);
+      addMeta("Workspace", session.cwd);
+      addMeta("Branch", session.branch);
+      addMeta("Tokens", session.tokens);
+      addMeta("Updated", session.updatedAt);
+      if (session.detail && session.task) addMeta("Latest", session.detail);
+      if (meta.childNodes.length) card.appendChild(meta);
+      if (session.url) {
+        const actions = document.createElement("div");
+        actions.className = "mission-actions";
+        const link = document.createElement("a");
+        link.className = "card-action";
+        link.href = session.url;
+        link.textContent = "Open session ↗";
+        if (isExternal(session.url)) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+        actions.appendChild(link);
+        card.appendChild(actions);
+      }
+      return card;
+    }
+    function makeMissionCard(mission) {
+      const card = document.createElement("article");
+      card.className = "card mission-card";
+      card.dataset.id = `mission:${mission.id}`;
+      card.dataset.missionId = mission.id;
+      const progress = missionEvalProgress(mission);
+      card.dataset.search = [mission.title, mission.agent, missionStatusLabel(mission.status), mission.repo, mission.spec, mission.notes, ...(mission.skills || []), ...(mission.eval || []).map(item => item.label)].join(" ").toLowerCase();
+
+      const pills = document.createElement("div");
+      pills.className = "status-pills";
+      pills.append(makeStatusPill(missionStatusLabel(mission.status), `is-${mission.status}`), makeStatusPill(mission.agent, ""));
+      card.appendChild(pills);
+
+      const title = document.createElement("h3");
+      title.textContent = mission.title;
+      card.appendChild(title);
+
+      const spec = document.createElement("p");
+      spec.className = "mission-spec";
+      spec.textContent = mission.spec || "No spec yet — add the goal and acceptance criteria before dispatch.";
+      card.appendChild(spec);
+
+      const meta = document.createElement("div");
+      meta.className = "mission-meta";
+      if (mission.repo) {
+        const repo = document.createElement("span");
+        const strong = document.createElement("strong");
+        strong.textContent = "Workspace: ";
+        repo.append(strong, document.createTextNode(mission.repo));
+        meta.appendChild(repo);
+      }
+      const updated = document.createElement("span");
+      const updatedStrong = document.createElement("strong");
+      updatedStrong.textContent = "Updated: ";
+      updated.append(updatedStrong, document.createTextNode(new Date(mission.updatedAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })));
+      meta.appendChild(updated);
+      card.appendChild(meta);
+
+      if (mission.skills?.length) {
+        const skills = document.createElement("div");
+        skills.className = "mission-skills";
+        skills.setAttribute("aria-label", "Skills");
+        mission.skills.forEach(skill => { const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = skill; skills.appendChild(tag); });
+        card.appendChild(skills);
+      }
+
+      const evalBox = document.createElement("div");
+      evalBox.className = "eval-box";
+      const evalRow = document.createElement("div");
+      evalRow.className = "eval-row";
+      const evalLabel = document.createElement("span");
+      evalLabel.textContent = "Eval rubric";
+      const evalCount = document.createElement("strong");
+      evalCount.textContent = `${progress.done}/${progress.total}`;
+      evalRow.append(evalLabel, evalCount);
+      const bar = document.createElement("div");
+      bar.className = "eval-progress";
+      bar.setAttribute("role", "progressbar");
+      bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", String(progress.total || 1));
+      bar.setAttribute("aria-valuenow", String(progress.done));
+      bar.setAttribute("aria-label", `Eval rubric ${progress.done} of ${progress.total} passed`);
+      const fill = document.createElement("span");
+      fill.style.width = `${Math.round(progress.ratio * 100)}%`;
+      bar.appendChild(fill);
+      evalBox.append(evalRow, bar);
+      if (mission.eval?.length) {
+        const list = document.createElement("ul");
+        list.className = "eval-list";
+        mission.eval.forEach((item, index) => {
+          const row = document.createElement("li");
+          const label = document.createElement("label");
+          label.className = `eval-item${item.done ? " is-done" : ""}`;
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = Boolean(item.done);
+          checkbox.dataset.missionEvalToggle = mission.id;
+          checkbox.dataset.evalIndex = String(index);
+          checkbox.setAttribute("aria-label", `Mark eval passed: ${item.label}`);
+          const text = document.createElement("span");
+          text.textContent = item.label;
+          label.append(checkbox, text);
+          row.appendChild(label);
+          list.appendChild(row);
+        });
+        evalBox.appendChild(list);
+      } else {
+        const empty = document.createElement("p");
+        empty.className = "fleet-note";
+        empty.textContent = "No rubric yet. Add pass/fail criteria before this can ship cleanly.";
+        evalBox.appendChild(empty);
+      }
+      card.appendChild(evalBox);
+
+      const controls = document.createElement("div");
+      controls.className = "mission-controls";
+      const statusLabel = document.createElement("label");
+      statusLabel.append(document.createTextNode("Move mission"));
+      const select = document.createElement("select");
+      select.className = "form-input mission-status-select";
+      select.dataset.missionStatus = mission.id;
+      select.setAttribute("aria-label", `Status for ${mission.title}`);
+      MISSION_STATUSES.forEach(status => {
+        const option = document.createElement("option");
+        option.value = status.id;
+        option.textContent = status.label;
+        option.selected = status.id === mission.status;
+        select.appendChild(option);
+      });
+      statusLabel.appendChild(select);
+      controls.appendChild(statusLabel);
+
+      const actions = document.createElement("div");
+      actions.className = "mission-actions";
+      const makeButton = (label, action, options = {}) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "card-action";
+        button.textContent = label;
+        button.dataset.missionAction = action;
+        button.dataset.missionId = mission.id;
+        if (options.disabled) button.disabled = true;
+        if (options.title) button.title = options.title;
+        return button;
+      };
+      actions.append(
+        makeButton("Copy dispatch prompt", "copy"),
+        makeButton("Edit", "edit"),
+        makeButton(mission.status === "shipped" ? "Shipped" : "Ship", "ship", {
+          disabled: mission.status === "shipped" || !missionCanShip(mission),
+          title: mission.status === "shipped" ? "Already shipped" : missionCanShip(mission) ? "Mark shipped — rubric passed" : !progress.complete ? `Complete the eval rubric first (${progress.done}/${progress.total})` : "Move to Review / Eval or Ship-ready first"
+        }),
+        makeButton("Delete", "delete")
+      );
+      if (mission.link) {
+        const link = document.createElement("a");
+        link.className = "card-action";
+        link.href = mission.link;
+        link.textContent = "Evidence ↗";
+        if (isExternal(mission.link)) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+        actions.appendChild(link);
+      }
+      controls.appendChild(actions);
+      card.appendChild(controls);
+      return card;
+    }
+    function agentOpsActionButton(label, action, submit = false) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = submit ? "modal-btn submit" : "modal-btn cancel";
+      button.textContent = label;
+      button.dataset.agentopAction = action;
+      return button;
+    }
+    function buildAgentOpsSection() {
+      const section = document.createElement("section");
+      section.className = "dashboard-section home-section";
+      section.dataset.home = "true";
+      section.dataset.homeKey = "agentops";
+      const active = agentMissions.filter(mission => mission.status !== "shipped").length;
+      const running = agentMissions.filter(mission => mission.status === "running").length;
+      const needs = agentMissions.filter(mission => mission.status === "needs").length;
+      const ready = agentMissions.filter(mission => missionCanShip(mission)).length;
+
+      const hero = document.createElement("div");
+      hero.className = "agentops-hero";
+      const heroCopy = document.createElement("div");
+      const eyebrow = document.createElement("p");
+      eyebrow.className = "agentops-eyebrow";
+      eyebrow.textContent = "One human · many agents · one ship gate";
+      const heading = document.createElement("h2");
+      heading.textContent = "Agent Ops";
+      const summary = document.createElement("p");
+      summary.className = "section-summary";
+      summary.textContent = "Turn specs into dispatched missions, keep the Claude Code / Antigravity fleet visible, and ship only when the eval rubric passes.";
+      const actions = document.createElement("div");
+      actions.className = "agentops-actions";
+      actions.append(
+        agentOpsActionButton("+ New mission", "new-mission", true),
+        agentOpsActionButton("Import fleet status", "import-fleet"),
+        agentOpsActionButton("Open Scratchpad", "open-scratchpad"),
+        agentOpsActionButton("Open Tasks", "open-tasks"),
+        agentOpsActionButton("Go to Launchpad", "open-launchpad")
+      );
+      heroCopy.append(eyebrow, heading, summary, actions);
+      const metrics = document.createElement("div");
+      metrics.className = "agentops-metrics";
+      metrics.setAttribute("aria-label", "Agent Ops metrics");
+      [[active, "Active missions", ""], [running, "Running now", ""], [needs, "Needs you", needs ? "is-attention" : ""], [ready, "Ship-ready", ready ? "is-ready" : ""]].forEach(([value, label, className]) => {
+        const tile = document.createElement("div");
+        tile.className = `metric-tile ${className}`.trim();
+        const strong = document.createElement("strong");
+        strong.textContent = String(value);
+        const span = document.createElement("span");
+        span.textContent = label;
+        tile.append(strong, span);
+        metrics.appendChild(tile);
+      });
+      hero.append(heroCopy, metrics);
+      section.appendChild(hero);
+
+      const fleetPanel = document.createElement("section");
+      fleetPanel.className = "agentops-panel";
+      fleetPanel.setAttribute("aria-label", "Fleet visibility");
+      const fleetHead = document.createElement("div");
+      fleetHead.className = "panel-head";
+      const fleetTitleWrap = document.createElement("div");
+      const fleetH3 = document.createElement("h3");
+      fleetH3.textContent = "Fleet visibility";
+      const fleetSource = document.createElement("p");
+      fleetSource.textContent = `${agentFleetSource}${agentFleetUpdatedAt ? ` · updated ${agentFleetUpdatedAt}` : ""}. Claude Code transcripts and Antigravity metadata can be imported locally; prefer the GitHub agent-status.json bridge for cross-device freshness.`;
+      fleetTitleWrap.append(fleetH3, fleetSource);
+      const fleetActions = document.createElement("div");
+      fleetActions.className = "panel-actions";
+      fleetActions.append(agentOpsActionButton("Import status", "import-fleet"), agentOpsActionButton("Load GitHub status", "load-github-fleet"));
+      fleetHead.append(fleetTitleWrap, fleetActions);
+      fleetPanel.appendChild(fleetHead);
+      const sessions = getFleetSessionsForDisplay();
+      if (sessions.length) {
+        const grid = document.createElement("div");
+        grid.className = "fleet-grid";
+        sessions.forEach(session => grid.appendChild(makeFleetCard(session)));
+        fleetPanel.appendChild(grid);
+      } else {
+        const empty = document.createElement("div");
+        empty.className = "board-empty";
+        empty.textContent = "No live or manual sessions on the board yet. Create a mission, import a Claude Code JSONL transcript, paste Antigravity metadata JSON, or load agent-status.json from GitHub.";
+        fleetPanel.appendChild(empty);
+      }
+      const fleetNote = document.createElement("p");
+      fleetNote.className = "fleet-note";
+      fleetNote.innerHTML = "Local paths: Claude Code writes <code>~/.claude/projects/&lt;project&gt;/&lt;session-id&gt;.jsonl</code>; import that file or pipe a hook-written status JSON here. Antigravity's local server/Agent View can expose cwd/model/usage/state JSON for the same import.";
+      fleetPanel.appendChild(fleetNote);
+      section.appendChild(fleetPanel);
+
+      const boardPanel = document.createElement("section");
+      boardPanel.className = "agentops-panel";
+      boardPanel.setAttribute("aria-label", "Mission board");
+      const boardHead = document.createElement("div");
+      boardHead.className = "panel-head";
+      const boardTitleWrap = document.createElement("div");
+      const boardH3 = document.createElement("h3");
+      boardH3.textContent = "Mission board";
+      const boardSummary = document.createElement("p");
+      boardSummary.textContent = "Spec → queued → running → needs you → review/eval → ship-ready → shipped. The Ship button stays disabled until the rubric is green.";
+      boardTitleWrap.append(boardH3, boardSummary);
+      const boardActions = document.createElement("div");
+      boardActions.className = "panel-actions";
+      boardActions.append(agentOpsActionButton("+ New mission", "new-mission", true), agentOpsActionButton("Save board to GitHub", "save-github-board"), agentOpsActionButton("Load board", "load-github-board"));
+      boardHead.append(boardTitleWrap, boardActions);
+      boardPanel.appendChild(boardHead);
+      const board = document.createElement("div");
+      board.className = "mission-board";
+      MISSION_STATUSES.forEach(status => {
+        const column = document.createElement("div");
+        column.className = "mission-column";
+        column.dataset.missionStatusColumn = status.id;
+        const head = document.createElement("div");
+        head.className = "mission-column-head";
+        const title = document.createElement("h4");
+        title.textContent = status.label;
+        const count = document.createElement("span");
+        const inColumn = agentMissions.filter(mission => mission.status === status.id);
+        count.textContent = String(inColumn.length);
+        head.append(title, count);
+        column.appendChild(head);
+        const stack = document.createElement("div");
+        stack.className = "mission-stack";
+        if (inColumn.length) inColumn.forEach(mission => stack.appendChild(makeMissionCard(mission)));
+        else {
+          const empty = document.createElement("div");
+          empty.className = "board-empty";
+          empty.textContent = status.id === "spec" ? "No missions in spec. Start with the outcome, not the tool." : "Nothing here yet.";
+          stack.appendChild(empty);
+        }
+        column.appendChild(stack);
+        board.appendChild(column);
+      });
+      boardPanel.appendChild(board);
+      section.appendChild(boardPanel);
+
+      const kitPanel = document.createElement("section");
+      kitPanel.className = "agentops-panel";
+      kitPanel.setAttribute("aria-label", "Spec skill eval kit");
+      const kitHead = document.createElement("div");
+      kitHead.className = "panel-head";
+      const kitTitleWrap = document.createElement("div");
+      const kitH3 = document.createElement("h3");
+      kitH3.textContent = "Spec / skill / eval kit";
+      const kitSummary = document.createElement("p");
+      kitSummary.textContent = "Copy-ready scaffolds for the artifacts that make agent work fast and reviewable.";
+      kitTitleWrap.append(kitH3, kitSummary);
+      kitHead.appendChild(kitTitleWrap);
+      kitPanel.appendChild(kitHead);
+      const templateGrid = document.createElement("div");
+      templateGrid.className = "template-grid";
+      [
+        ["spec", "Spec template", "Goal, context, acceptance criteria, out-of-scope, and risks — written before dispatch, not after disappointment."],
+        ["skill", "Skill brief", "A reusable capability card: when to use it, inputs, procedure, allowed tools, fallbacks, and output format."],
+        ["eval", "Eval plan", "Happy path, edge case, regression, automatic checks, human checks, and the evidence each run must capture."],
+        ["rubric", "Ship rubric", "The pass/fail gate copied into every mission. Green rubric or it does not ship."]
+      ].forEach(([key, title, desc]) => {
+        const card = document.createElement("div");
+        card.className = "template-card";
+        const h4 = document.createElement("h4");
+        h4.textContent = title;
+        const p = document.createElement("p");
+        p.textContent = desc;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "modal-btn submit";
+        button.textContent = "Copy template";
+        button.dataset.agentTemplate = key;
+        card.append(h4, p, button);
+        templateGrid.appendChild(card);
+      });
+      kitPanel.appendChild(templateGrid);
+      section.appendChild(kitPanel);
+      return section;
+    }
+    function refreshAgentOpsView(focusSelector = "") {
+      renderDashboard();
+      applyFilters();
+      if (focusSelector) {
+        const target = document.querySelector(focusSelector);
+        if (target) target.focus({ preventScroll: true });
+      }
+    }
+
     function renderHomeSections(feed, allItems) {
       if (recentLaunches.length > 0) {
         const recentSection = document.createElement("section");
@@ -3431,8 +4461,9 @@
       const feed = document.getElementById("workspace-feed");
       feed.replaceChildren();
       const allItems = flattenItems();
-      if (state.activeSection === "all") renderHomeSections(feed, allItems);
-      else if (state.activeSection === "favorites") feed.appendChild(buildFavoritesSection(allItems));
+      feed.appendChild(buildAgentOpsSection());
+      if (state.activeSection === "favorites") feed.appendChild(buildFavoritesSection(allItems));
+      else renderHomeSections(feed, allItems);
 
       Object.entries(database).forEach(([key, section]) => {
         const sectionElement = document.createElement("section");
@@ -3471,8 +4502,16 @@
       });
 
       Object.keys(database).forEach(key => { const count = document.getElementById(`cnt-${key}`); if (count) count.textContent = database[key].items.length; });
+      const favoritesCount = getFavoritesList(allItems).length;
       const favCount = document.getElementById("cnt-favorites");
-      if (favCount) favCount.textContent = getFavoritesList(allItems).length;
+      if (favCount) favCount.textContent = favoritesCount;
+      const setViewCount = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      setViewCount("cnt-agentops", agentMissions.filter(mission => mission.status !== "shipped").length);
+      setViewCount("cnt-launchpad", favoritesCount);
+      Object.entries(VIEW_GROUPS).forEach(([view, keys]) => {
+        if (["agentops", "launchpad"].includes(view)) return;
+        setViewCount(`cnt-${view}`, keys.reduce((sum, key) => sum + (database[key]?.items.length || 0), 0));
+      });
       // Re-apply any typed search-shortcut queries (also covers saved search cards shown in Favorites).
       Object.keys(database).forEach(key => { if (database[key].searchBox) updateTemplatedCards(key); });
     }
@@ -3481,16 +4520,27 @@
     function applyFilters() {
       const normalizedQuery = state.query.trim().toLowerCase();
       let resultCount = 0;
+      const viewKeys = VIEW_GROUPS[state.activeSection];
+      const globalAgentSearch = Boolean(normalizedQuery) && state.activeSection === "agentops";
+      const isHomeVisible = homeKey => globalAgentSearch
+        || state.activeSection === "all"
+        || state.activeSection === "launchpad"
+        || (state.activeSection === "favorites" && homeKey === "favorites")
+        || (state.activeSection === "agentops" && homeKey === "agentops");
       document.querySelectorAll(".home-section").forEach(section => {
-        const allowed = state.activeSection === "all" || (state.activeSection === "favorites" && section.dataset.homeKey === "favorites");
+        const allowed = isHomeVisible(section.dataset.homeKey);
         let matches = 0;
         section.querySelectorAll(".card").forEach(card => { const match = allowed && matchesQuery(card, normalizedQuery); card.classList.toggle("is-filtered", !match); if (match) matches++; });
-        section.classList.toggle("is-hidden", !allowed || matches === 0);
+        section.querySelectorAll(".mission-column").forEach(column => {
+          column.classList.toggle("is-hidden", Boolean(normalizedQuery) && !column.querySelector(".card:not(.is-filtered)"));
+        });
+        const keepEmptyAgentOps = allowed && !normalizedQuery && section.dataset.homeKey === "agentops";
+        section.classList.toggle("is-hidden", !allowed || (matches === 0 && !keepEmptyAgentOps));
         resultCount += matches;
       });
 
       document.querySelectorAll(".dashboard-section[data-key]").forEach(section => {
-        const allowed = state.activeSection === "all" || section.dataset.key === state.activeSection;
+        const allowed = globalAgentSearch || state.activeSection === "all" || (viewKeys ? viewKeys.includes(section.dataset.key) : section.dataset.key === state.activeSection);
         let sectionMatches = 0;
         section.querySelectorAll(".card").forEach(card => { const match = allowed && matchesQuery(card, normalizedQuery); card.classList.toggle("is-filtered", !match); if (match) sectionMatches++; });
         section.querySelectorAll(".subgroup").forEach(group => { group.classList.toggle("is-hidden", !group.querySelector(".card:not(.is-filtered)")); });
@@ -3501,13 +4551,20 @@
       const meta = document.getElementById("search-meta");
       const clear = document.getElementById("clear-search");
       clear.style.display = state.query ? "block" : "none";
-      if (state.query) meta.textContent = `${resultCount} ${resultCount === 1 ? "result" : "results"} for “${state.query}”${state.activeSection !== "all" ? " in this cluster" : ""}.`;
+      const activeTitle = VIEW_META[state.activeSection]?.title || database[state.activeSection]?.title || "Dashboard";
+      if (state.query) meta.textContent = `${resultCount} ${resultCount === 1 ? "result" : "results"} for “${state.query}”${state.activeSection !== "all" && !globalAgentSearch ? ` in ${activeTitle}` : ""}.`;
+      else if (state.activeSection === "agentops") {
+        const needsYou = agentMissions.filter(mission => mission.status === "needs").length;
+        const shipReady = agentMissions.filter(mission => missionCanShip(mission)).length;
+        meta.textContent = `${agentMissions.filter(mission => mission.status !== "shipped").length} active missions · ${needsYou} need you · ${shipReady} ship-ready.`;
+      }
       else if (state.activeSection === "favorites") meta.textContent = `${resultCount} favorites saved.`;
-      else if (state.activeSection !== "all") meta.textContent = `${resultCount} tools in ${database[state.activeSection].title}.`;
-      else meta.textContent = "Tip: search by tool, outcome, or a tag such as “coding”, “API”, or “web search”.";
+      else if (state.activeSection !== "all") meta.textContent = `${resultCount} tools in ${activeTitle}.`;
+      else meta.textContent = "Tip: search by mission, tool, outcome, skill, or a tag such as “coding”, “API”, “eval”, or “rubric”.";
     }
 
     function selectSection(key, button) {
+      if (!button) button = document.querySelector(`.nav-btn[data-section="${key}"]`);
       state.activeSection = key;
       document.querySelectorAll(".nav-btn").forEach(navButton => { const active = navButton === button; navButton.classList.toggle("active", active); if (active) navButton.setAttribute("aria-current", "page"); else navButton.removeAttribute("aria-current"); });
       renderDashboard();
@@ -3529,6 +4586,7 @@
     }
 
     function keepNavButtonVisible(button) {
+      if (!button) return;
       const nav = button.closest(".nav-links");
       if (!nav) return;
       const navBox = nav.getBoundingClientRect();
@@ -3588,6 +4646,16 @@
         const input = document.getElementById("global-search");
         // "/" jumps to search unless the user is already typing somewhere (including the search-shortcut boxes).
         if (event.key === "/" && !isTypingTarget(document.activeElement) && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); input.focus(); }
+        if (event.altKey && !isTypingTarget(document.activeElement)) {
+          const shortcut = event.key.toLowerCase();
+          if (shortcut === "o") { event.preventDefault(); selectSection("agentops", document.querySelector('[data-section="agentops"]')); }
+          if (shortcut === "l") { event.preventDefault(); selectSection("launchpad", document.querySelector('[data-section="launchpad"]')); }
+          if (shortcut === "n") { event.preventDefault(); if (state.activeSection !== "agentops") selectSection("agentops", document.querySelector('[data-section="agentops"]')); openMissionDialog(); }
+        }
+        if (event.key === "?" && !isTypingTarget(document.activeElement) && !event.metaKey && !event.ctrlKey && !event.altKey) {
+          const help = document.getElementById("dashboard-help");
+          if (help && typeof help.showModal === "function") { event.preventDefault(); help.showModal(); }
+        }
         if (event.key === "Escape" && document.activeElement === input && state.query) { setSearch(""); }
         if (event.key === "Escape") {
           const open = document.querySelector(".card-details[open]");
@@ -3688,6 +4756,317 @@
     // The GitHub settings sheet: its own modal, opened from ⚙ GitHub sync in the notes pad (and from the
     // Clipboard history shortcut when there is no connection yet).
     function openGithubSyncModal() { openModal("modal-github-sync"); }
+
+    // ---- Agent Ops: mission board, dispatch prompts, and fleet-status import ------------------------
+    // Local-first by design: missions/sessions persist in this browser, move with config export, and can
+    // optionally be bridged through the connected GitHub scratch repo (agent-ops.json / agent-status.json).
+    function setAgentImportStatus(message, tone = "") { setStatus("agent-fleet-status", message, tone); }
+    function applyImportedSessions(parsed, sourceLabel) {
+      agentSessions = parsed.sessions;
+      agentFleetUpdatedAt = parsed.generatedAt || new Date().toISOString();
+      agentFleetSource = sourceLabel;
+      saveAgentSessions();
+      refreshAgentOpsView();
+      setAgentImportStatus(`Imported ${agentSessions.length} fleet session${agentSessions.length === 1 ? "" : "s"} from ${sourceLabel}.`, "success");
+      showToast(`Imported ${agentSessions.length} fleet session${agentSessions.length === 1 ? "" : "s"}.`);
+    }
+    function importAgentStatusText(text, sourceName = "pasted status") {
+      try {
+        const parsed = parseAgentStatusText(text, sourceName);
+        applyImportedSessions(parsed, sourceName);
+        return true;
+      } catch (error) {
+        setAgentImportStatus(error.message || "That fleet status could not be imported.", "error");
+        showToast(error.message || "Fleet status import failed.");
+        return false;
+      }
+    }
+    async function loadAgentFleetFromGithub() {
+      const repo = ghScratchRepoFullName();
+      if (!repo) {
+        setAgentImportStatus("Connect GitHub first (Scratchpad → GitHub sync), then load agent-status.json from the scratch repo.", "error");
+        showToast("Connect GitHub first to load fleet status.");
+        return false;
+      }
+      try {
+        setAgentImportStatus(`Loading ${AGENT_FLEET_GITHUB_PATH} from ${repo}…`);
+        const branch = ghReadStore(GH.keys.branch, "");
+        const file = await ghReadRepoFile(repo, AGENT_FLEET_GITHUB_PATH, branch);
+        if (!file) {
+          setAgentImportStatus(`No ${AGENT_FLEET_GITHUB_PATH} found in ${repo} yet. Write it from Claude Code hooks, Antigravity metadata export, or another dashboard, then try again.`, "error");
+          return false;
+        }
+        return importAgentStatusText(file.content, `GitHub ${repo}/${AGENT_FLEET_GITHUB_PATH}`);
+      } catch (error) {
+        setAgentImportStatus(error.message || "GitHub fleet status could not be loaded.", "error");
+        showToast("GitHub fleet status could not be loaded.");
+        return false;
+      }
+    }
+    async function saveAgentOpsToGithub() {
+      const repo = ghScratchRepoFullName();
+      if (!repo) {
+        setAgentImportStatus("Connect GitHub first (Scratchpad → GitHub sync) to save the Agent Ops board.", "error");
+        showToast("Connect GitHub first to save the board.");
+        return false;
+      }
+      try {
+        setAgentImportStatus(`Saving Agent Ops board to ${repo}/${AGENT_OPS_GITHUB_PATH}…`);
+        const branch = ghReadStore(GH.keys.branch, "");
+        const existing = await ghReadRepoFile(repo, AGENT_OPS_GITHUB_PATH, branch);
+        await ghWriteRepoFile({
+          repo,
+          path: AGENT_OPS_GITHUB_PATH,
+          content: JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), missions: agentMissions, sessions: agentSessions }, null, 2),
+          message: "Update Agent Ops board via dashboard",
+          branch,
+          sha: existing?.sha
+        });
+        setAgentImportStatus("Agent Ops board saved to GitHub.", "success");
+        showToast("Agent Ops board saved to GitHub.");
+        return true;
+      } catch (error) {
+        setAgentImportStatus(error.message || "Agent Ops board could not be saved to GitHub.", "error");
+        showToast("Agent Ops board could not be saved.");
+        return false;
+      }
+    }
+    async function loadAgentOpsFromGithub() {
+      const repo = ghScratchRepoFullName();
+      if (!repo) {
+        setAgentImportStatus("Connect GitHub first (Scratchpad → GitHub sync) to load the Agent Ops board.", "error");
+        showToast("Connect GitHub first to load the board.");
+        return false;
+      }
+      try {
+        setAgentImportStatus(`Loading ${AGENT_OPS_GITHUB_PATH} from ${repo}…`);
+        const branch = ghReadStore(GH.keys.branch, "");
+        const file = await ghReadRepoFile(repo, AGENT_OPS_GITHUB_PATH, branch);
+        if (!file) {
+          setAgentImportStatus(`No ${AGENT_OPS_GITHUB_PATH} found in ${repo} yet. Save the board first or keep working locally.`, "error");
+          return false;
+        }
+        const parsed = JSON.parse(file.content);
+        const missions = normalizeMissions(Array.isArray(parsed) ? parsed : parsed.missions).missions;
+        agentMissions = missions;
+        saveAgentMissions();
+        if (!Array.isArray(parsed) && Array.isArray(parsed.sessions)) {
+          agentSessions = normalizeSessions(parsed.sessions).sessions;
+          agentFleetSource = "GitHub Agent Ops board";
+          agentFleetUpdatedAt = agentText(parsed.exportedAt || "", 60);
+          saveAgentSessions();
+        }
+        refreshAgentOpsView();
+        setAgentImportStatus(`Loaded ${agentMissions.length} mission${agentMissions.length === 1 ? "" : "s"} from GitHub.`, "success");
+        showToast("Agent Ops board loaded from GitHub.");
+        return true;
+      } catch (error) {
+        setAgentImportStatus(error.message || "Agent Ops board could not be loaded from GitHub.", "error");
+        showToast("Agent Ops board could not be loaded.");
+        return false;
+      }
+    }
+    function agentField(id) { return document.getElementById(id); }
+    function openMissionDialog(mission = null) {
+      const form = agentField("agent-mission-form");
+      if (!form) return;
+      const isEditing = Boolean(mission);
+      agentField("agent-mission-title").textContent = isEditing ? "Edit mission" : "New mission";
+      agentField("agent-mission-save").textContent = isEditing ? "Save changes" : "Save mission";
+      setStatus("agent-mission-form-status", "", "");
+      if (!isEditing) {
+        form.reset();
+        agentField("agent-mission-id").value = "";
+        agentField("agent-mission-agent").value = "Claude Code";
+        agentField("agent-mission-status").value = "spec";
+        openModal("modal-agent-mission");
+        agentField("agent-mission-name")?.focus({ preventScroll: true });
+        return;
+      }
+      agentField("agent-mission-id").value = mission.id;
+      agentField("agent-mission-name").value = mission.title || "";
+      const agentSelect = agentField("agent-mission-agent");
+      if (![...agentSelect.options].some(option => option.value === mission.agent)) {
+        const option = document.createElement("option");
+        option.value = mission.agent;
+        option.textContent = mission.agent;
+        agentSelect.appendChild(option);
+      }
+      agentSelect.value = mission.agent || "Claude Code";
+      agentField("agent-mission-status").value = mission.status || "spec";
+      agentField("agent-mission-repo").value = mission.repo || "";
+      agentField("agent-mission-link").value = mission.link || "";
+      agentField("agent-mission-spec").value = mission.spec || "";
+      agentField("agent-mission-skills").value = (mission.skills || []).join(", ");
+      agentField("agent-mission-eval").value = (mission.eval || []).map(item => `- [${item.done ? "x" : " "}] ${item.label}`).join("\n");
+      agentField("agent-mission-notes").value = mission.notes || "";
+      openModal("modal-agent-mission");
+      agentField("agent-mission-name")?.focus({ preventScroll: true });
+    }
+    function readMissionForm() {
+      const id = agentField("agent-mission-id").value.trim();
+      const existing = id ? missionById(id) : null;
+      const linkRaw = agentField("agent-mission-link").value.trim();
+      if (linkRaw && !safeAgentLink(linkRaw)) {
+        setStatus("agent-mission-form-status", "Evidence link must be http(s) or a safe in-dashboard path. Clear it or fix the URL.", "error");
+        return null;
+      }
+      const mission = normalizeMission({
+        id: existing?.id || id || undefined,
+        title: agentField("agent-mission-name").value,
+        agent: agentField("agent-mission-agent").value || "Custom / manual fleet",
+        status: agentField("agent-mission-status").value,
+        repo: agentField("agent-mission-repo").value,
+        link: linkRaw,
+        spec: agentField("agent-mission-spec").value,
+        skills: agentField("agent-mission-skills").value,
+        eval: agentField("agent-mission-eval").value,
+        notes: agentField("agent-mission-notes").value,
+        createdAt: existing?.createdAt,
+        updatedAt: Date.now()
+      }, existing ? 0 : agentMissions.length);
+      if (!mission) {
+        setStatus("agent-mission-form-status", "Give the mission a title first.", "error");
+        return null;
+      }
+      if (mission.status === "shipped" && existing?.status !== "shipped" && !missionEvalProgress(mission).complete) {
+        setStatus("agent-mission-form-status", `Finish the eval rubric before shipping (${missionEvalProgress(mission).done}/${missionEvalProgress(mission).total}).`, "error");
+        return null;
+      }
+      return mission;
+    }
+    function handleAgentOpsClick(event) {
+      const target = event.target;
+      if (!target || typeof target.closest !== "function") return;
+      const templateButton = target.closest("[data-agent-template]");
+      if (templateButton) {
+        copyText(AGENT_TEMPLATES[templateButton.dataset.agentTemplate] || "", templateButton);
+        return;
+      }
+      const missionButton = target.closest("[data-mission-action]");
+      if (missionButton) {
+        const mission = missionById(missionButton.dataset.missionId);
+        if (!mission) return;
+        const action = missionButton.dataset.missionAction;
+        if (action === "copy") copyText(buildDispatchPrompt(mission), missionButton);
+        else if (action === "edit") openMissionDialog(mission);
+        else if (action === "ship") {
+          if (!missionCanShip(mission)) {
+            showToast(missionEvalProgress(mission).complete ? "Move this mission to Review / Eval or Ship-ready before shipping." : "Complete the eval rubric before shipping.");
+            return;
+          }
+          mission.status = "shipped";
+          mission.updatedAt = Date.now();
+          saveAgentMissions();
+          refreshAgentOpsView(`[data-mission-status="${mission.id}"]`);
+          showToast(`Shipped: ${mission.title}`);
+        } else if (action === "delete") {
+          if (window.confirm && !window.confirm(`Delete mission "${mission.title}"?`)) return;
+          agentMissions = agentMissions.filter(item => item.id !== mission.id);
+          saveAgentMissions();
+          refreshAgentOpsView();
+          showToast("Mission deleted.");
+        }
+        return;
+      }
+      const actionButton = target.closest("[data-agentop-action]");
+      if (!actionButton) return;
+      const action = actionButton.dataset.agentopAction;
+      if (action === "new-mission") openMissionDialog();
+      else if (action === "import-fleet") {
+        openModal("modal-agent-import");
+        agentField("agent-fleet-json")?.focus({ preventScroll: true });
+      }
+      else if (action === "load-github-fleet") loadAgentFleetFromGithub();
+      else if (action === "save-github-board") saveAgentOpsToGithub();
+      else if (action === "load-github-board") loadAgentOpsFromGithub();
+      else if (action === "open-scratchpad") openModal("modal-scratchpad");
+      else if (action === "open-tasks") openModal("modal-google-tasks");
+      else if (action === "open-launchpad") selectSection("launchpad", document.querySelector('[data-section="launchpad"]'));
+    }
+    function handleAgentOpsChange(event) {
+      const target = event.target;
+      if (!target || typeof target.closest !== "function") return;
+      const evalToggle = target.closest("[data-mission-eval-toggle]");
+      if (evalToggle) {
+        const mission = missionById(evalToggle.dataset.missionEvalToggle);
+        const item = mission?.eval?.[Number(evalToggle.dataset.evalIndex)];
+        if (!mission || !item) return;
+        item.done = Boolean(evalToggle.checked);
+        mission.updatedAt = Date.now();
+        saveAgentMissions();
+        refreshAgentOpsView(`[data-mission-eval-toggle="${mission.id}"][data-eval-index="${evalToggle.dataset.evalIndex}"]`);
+        return;
+      }
+      const statusSelect = target.closest("[data-mission-status]");
+      if (statusSelect) {
+        const mission = missionById(statusSelect.dataset.missionStatus);
+        if (!mission) return;
+        const nextStatus = statusSelect.value;
+        if (nextStatus === "shipped" && mission.status !== "shipped" && !missionEvalProgress(mission).complete) {
+          showToast(`Complete the eval rubric before shipping (${missionEvalProgress(mission).done}/${missionEvalProgress(mission).total}).`);
+          refreshAgentOpsView(`[data-mission-status="${mission.id}"]`);
+          return;
+        }
+        mission.status = nextStatus;
+        mission.updatedAt = Date.now();
+        saveAgentMissions();
+        refreshAgentOpsView(`[data-mission-status="${mission.id}"]`);
+      }
+    }
+    function initAgentOpsTool() {
+      const feed = document.getElementById("workspace-feed");
+      if (feed && !feed.dataset.agentOpsWired) {
+        feed.dataset.agentOpsWired = "true";
+        feed.addEventListener("click", handleAgentOpsClick);
+        feed.addEventListener("change", handleAgentOpsChange);
+      }
+      const form = agentField("agent-mission-form");
+      if (form && !form.dataset.agentOpsWired) {
+        form.dataset.agentOpsWired = "true";
+        form.addEventListener("submit", event => {
+          event.preventDefault();
+          const mission = readMissionForm();
+          if (!mission) return;
+          const existingIndex = agentMissions.findIndex(item => item.id === mission.id);
+          if (existingIndex >= 0) agentMissions[existingIndex] = mission;
+          else agentMissions.unshift(mission);
+          saveAgentMissions();
+          const dialog = agentField("modal-agent-mission");
+          if (dialog && typeof dialog.close === "function") dialog.close();
+          state.activeSection = "agentops";
+          const navButton = document.querySelector('[data-section="agentops"]');
+          document.querySelectorAll(".nav-btn").forEach(button => { const active = button === navButton; button.classList.toggle("active", active); if (active) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current"); });
+          refreshAgentOpsView(`[data-mission-id="${mission.id}"] .mission-status-select`);
+          showToast(existingIndex >= 0 ? "Mission updated." : "Mission created.");
+        });
+      }
+      agentField("agent-fleet-parse")?.addEventListener("click", () => {
+        importAgentStatusText(agentField("agent-fleet-json")?.value || "", "pasted status");
+      });
+      agentField("agent-fleet-github")?.addEventListener("click", loadAgentFleetFromGithub);
+      agentField("agent-ops-save-github")?.addEventListener("click", saveAgentOpsToGithub);
+      agentField("agent-ops-load-github")?.addEventListener("click", loadAgentOpsFromGithub);
+      agentField("agent-fleet-clear")?.addEventListener("click", () => {
+        agentSessions = [];
+        agentFleetUpdatedAt = "";
+        agentFleetSource = "Manual fleet derived from missions";
+        saveAgentSessions();
+        refreshAgentOpsView();
+        setAgentImportStatus("Imported fleet cleared. Agent Ops now derives fleet cards from missions.", "success");
+      });
+      const fileInput = agentField("agent-fleet-file");
+      if (fileInput && !fileInput.dataset.agentOpsWired) {
+        fileInput.dataset.agentOpsWired = "true";
+        fileInput.addEventListener("change", event => {
+          const file = event.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => importAgentStatusText(String(reader.result || ""), file.name || "status file");
+          reader.readAsText(file);
+        });
+      }
+    }
 
     // ---- day, date and time ----------------------------------------------------------------------------
     // A quietly ticking stamp in the notes filebar: the day and date, then the time, in the visitor's locale.
@@ -7944,6 +9323,7 @@ function createNoteOutline(path = 'Untitled.md', now = new Date()) {
     }
 
     function initWorkingOnTools() {
+      initAgentOpsTool();
       initModalCloseButtons();
       initGoogleTasksTool();
       initTasksetTool();

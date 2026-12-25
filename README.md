@@ -29,6 +29,18 @@ step and no dependencies — everything is plain HTML, CSS and JavaScript.
 - **Custom Tools** lets you add your own `http://` or `https://` links; import
   skips malformed or unsupported records. Export/import your config from the
   dashboard to move it between browsers.
+- **Agent Ops (default view)** — mission control for fleets/swarms: create a
+  mission with spec, skills, and eval rubric; copy a dispatch prompt for
+  Claude Code, Antigravity, Arena, Codex, or another lane; track it through
+  Spec → Running → Needs you → Review/Eval → Ship-ready → Shipped (Ship stays
+  disabled until the rubric passes). Fleet visibility derives from missions,
+  imports pasted JSON / Claude Code `.jsonl` transcripts / Antigravity-style
+  metadata locally, or reads `agent-status.json` from the connected GitHub
+  scratch repo; the board itself can save/load `agent-ops.json` there too.
+  The old clusters are grouped into Launchpad, Agents & Code, Inference &
+  Infra, Create & Publish, and Library & Research, with every original
+  section still available under **All clusters A–Z**. Details, schemas, and
+  hook sketches: [`docs/agent-ops.md`](docs/agent-ops.md).
 - **Social Motion Studio** — the fastest 30-sec win: type idea → 6 presets (hook list / before-after / myth-fact / quote / tutorial / hot take) × 4 formats (9:16/4:5/1:1/16:9) × 6 palettes, BYOK Groq/Gemini/OpenRouter/HF for viral script, free Pollinations images (no key) + Ken Burns + Hormozi/karaoke captions, Canvas + MediaRecorder → WebM/PNG · `motion.html` + `assets/motion-studio.js`. No queue, no credits, no backend — record TikTok/Reels/Shorts/X and re-post via X Studio. For deeper edits see Motion Lab (`video-workshop.html`). Honest quotas: HF 5 min/day ZeroGPU, PixVerse 60+30/day, Pollinations no quota.
 - **Video Creation** — use the sidebar's Video Creation cluster for a zero-cost
   research matrix, official free-tier evidence, open-weight checkpoints, prompt

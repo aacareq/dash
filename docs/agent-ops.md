@@ -36,6 +36,12 @@ A mission is the unit of agent work. Each mission stores:
   `- [x] Tests pass` to pre-check items.
 - **Repo/workspace, evidence link, notes/blockers, timestamps.**
 
+Cards can be **dragged between columns** to change status (the status menu
+does the same thing for keyboard/touch users). Dropping a card on
+**Shipped** still has to pass the ship gate below, and a successful ship
+celebrates with a short confetti burst (skipped when your OS requests
+reduced motion).
+
 Local state lives in `dash-agent-ops-v1`. The board is included in dashboard
 config export/import (the legacy `CommandOS-1.5` format identifier is
 unchanged; `agentOps` is an additive optional field).

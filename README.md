@@ -40,7 +40,11 @@ step and no dependencies — everything is plain HTML, CSS and JavaScript.
   The old clusters are grouped into Launchpad, Agents & Code, Inference &
   Infra, Create & Publish, and Library & Research, with every original
   section still available under **All clusters A–Z**. Details, schemas, and
-  hook sketches: [`docs/agent-ops.md`](docs/agent-ops.md).
+  hook sketches: [`docs/agent-ops.md`](docs/agent-ops.md). Press
+  `Ctrl+K`/`Cmd+K` anywhere for a command palette that jumps to any tool,
+  mission, or action; drag mission cards between board columns to change
+  status (the ship gate still applies) — and shipping one earns a little
+  confetti.
 - **Social Motion Studio** — the fastest 30-sec win: type idea → 6 presets (hook list / before-after / myth-fact / quote / tutorial / hot take) × 4 formats (9:16/4:5/1:1/16:9) × 6 palettes, BYOK Groq/Gemini/OpenRouter/HF for viral script, free Pollinations images (no key) + Ken Burns + Hormozi/karaoke captions, Canvas + MediaRecorder → WebM/PNG · `motion.html` + `assets/motion-studio.js`. No queue, no credits, no backend — record TikTok/Reels/Shorts/X and re-post via X Studio. For deeper edits see Motion Lab (`video-workshop.html`). Honest quotas: HF 5 min/day ZeroGPU, PixVerse 60+30/day, Pollinations no quota.
 - **Video Creation** — use the sidebar's Video Creation cluster for a zero-cost
   research matrix, official free-tier evidence, open-weight checkpoints, prompt

@@ -988,6 +988,47 @@
     .feed-enter > .dashboard-section:nth-child(3) { animation-delay: .08s; }
     .feed-enter > .dashboard-section:nth-child(n+4) { animation-delay: .12s; }
 
+    /* Delight layer: staggered card entrances when a section changes, a hover shine, board drag states */
+    @keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+    .feed-enter .card, .feed-enter .metric-tile, .feed-enter .template-card { animation: card-in .45s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .feed-enter .card:nth-child(2), .feed-enter .metric-tile:nth-child(2) { animation-delay: .03s; }
+    .feed-enter .card:nth-child(3), .feed-enter .metric-tile:nth-child(3) { animation-delay: .06s; }
+    .feed-enter .card:nth-child(4), .feed-enter .metric-tile:nth-child(4) { animation-delay: .09s; }
+    .feed-enter .card:nth-child(5) { animation-delay: .12s; }
+    .feed-enter .card:nth-child(6) { animation-delay: .15s; }
+    .feed-enter .card:nth-child(n+7) { animation-delay: .18s; }
+    .card::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+      background: linear-gradient(115deg, transparent 32%, color-mix(in srgb, var(--accent) 10%, transparent) 48%, transparent 64%);
+      background-size: 260% 100%; background-position: 130% 0;
+      transition: opacity .25s ease, background-position .7s ease;
+    }
+    .card:hover::after { opacity: 1; background-position: -30% 0; }
+    .mission-card { cursor: grab; }
+    .mission-card:active { cursor: grabbing; }
+    .mission-card.is-dragging { opacity: .45; }
+    .mission-column.is-drop-target { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); box-shadow: inset 0 0 0 1px var(--accent); }
+    @keyframes mission-flash { 0%, 55% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); } 100% { box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 5%, transparent); } }
+    .mission-card.is-flash { animation: mission-flash 1.7s ease; }
+    .ship-confetti { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
+
+    /* Command palette (Ctrl/Cmd+K) */
+    .palette-card { width: min(660px, 94vw); gap: .6rem; }
+    .palette-search-row { display: flex; align-items: center; gap: .55rem; border: 1px solid var(--border); border-radius: 12px; padding: .5rem .7rem; background: var(--bg); }
+    .palette-search-row:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .palette-search-row .palette-cmd { color: var(--accent); font-weight: 800; }
+    .palette-search-row input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--text); font-size: 1rem; }
+    .palette-search-row kbd { border: 1px solid var(--border); border-radius: 5px; padding: .05rem .32rem; background: var(--card-bg); color: var(--text-muted); font: inherit; font-size: .68rem; }
+    .palette-list { display: grid; gap: 2px; max-height: min(54vh, 430px); overflow-y: auto; padding: .3rem; border: 1px solid var(--border); border-radius: 12px; background: color-mix(in srgb, var(--bg) 62%, transparent); }
+    .palette-item { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; padding: .5rem .6rem; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--text); }
+    .palette-item.is-active { background: var(--tag-bg); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+    .palette-item-main { display: grid; gap: .08rem; flex: 1; min-width: 0; }
+    .palette-item-title { font-weight: 700; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .palette-item-sub { color: var(--text-muted); font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .palette-item-kind { flex: 0 0 auto; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: var(--tag-bg); border-radius: 999px; padding: .16rem .42rem; }
+    .palette-empty { padding: 1.1rem; text-align: center; color: var(--text-muted); font-size: .86rem; }
+    .palette-hint { margin: 0; color: var(--text-muted); font-size: .72rem; }
+
     @media (max-width: 992px) {
       body { flex-direction: column; }
       aside { position: static; width: 100%; min-height: auto; border-right: 0; border-bottom: 1px solid var(--border); padding: 1rem 1.25rem; flex-direction: row; align-items: center; gap: 1rem; }
@@ -1159,7 +1200,7 @@
   <canvas id="seasonal-canvas" aria-hidden="true"></canvas>
   <aside id="sidebar">
     <div class="brand-wrapper">
-      <div class="brand">🚀 <span>DashOS-v1.23.1</span></div>
+      <div class="brand">🚀 <span>DashOS-v1.24.0</span></div>
       <button class="mobile-nav-toggle" id="btn-toggle-sidebar" type="button" aria-label="Toggle navigation menu">☰</button>
     </div>
     <div class="brand-garland" id="brand-garland" aria-hidden="true"></div>
@@ -1203,7 +1244,7 @@
           <button class="nav-btn" type="button" data-section="custom"><span>Custom Tools</span> <span class="count" id="cnt-custom">0</span></button>
         </div>
       </details>
-      <p class="nav-search-hint">Tip: press <kbd>/</kbd> and search any mission, tool, agent, skill, or tag.</p>
+      <p class="nav-search-hint">Tip: press <kbd>/</kbd> to search, or <kbd>⌘K</kbd> to jump anywhere — missions, tools, agents, skills, tags.</p>
     </nav>
     <div class="sidebar-footer">
       <a class="prev-dashboard" href="archive/index-previous.html" aria-label="Open the previous dashboard (CommandOS v1.3), now kept in the archive" title="Open the previous dashboard layout (CommandOS v1.3) from the archive"><span class="prev-icon" aria-hidden="true">↩</span><span class="prev-label">Previous dashboard</span><span class="prev-version" aria-hidden="true">v1.3</span></a>
@@ -1241,7 +1282,7 @@
         <p>Your personal launchpad for tools, workflows, research, and quick notes. Dashboard settings live in this browser. Only Scratchpad notes have optional GitHub sync; feeds and inference panels are not synced to a repository.</p>
         <h3>Explore, find, and organize</h3>
         <ul>
-          <li><strong>Agent Ops (default):</strong> Mission control for agent work. Create a mission with spec, skills, and eval rubric; copy a dispatch prompt for Claude Code, Antigravity, Arena, Codex, Jules, or another lane; track it through Spec → Running → Needs you → Review/Eval → Ship-ready → Shipped. Ship stays disabled until the rubric passes. Import fleet status from pasted JSON, a Claude Code JSONL transcript, Antigravity-style metadata, or <code>agent-status.json</code> in the connected GitHub scratch repo. Shortcuts: <kbd>Alt</kbd>+<kbd>O</kbd> Agent Ops, <kbd>Alt</kbd>+<kbd>L</kbd> Launchpad, <kbd>Alt</kbd>+<kbd>N</kbd> new mission.</li>
+          <li><strong>Agent Ops (default):</strong> Mission control for agent work. Create a mission with spec, skills, and eval rubric; copy a dispatch prompt for Claude Code, Antigravity, Arena, Codex, Jules, or another lane; track it through Spec → Running → Needs you → Review/Eval → Ship-ready → Shipped. Ship stays disabled until the rubric passes. Import fleet status from pasted JSON, a Claude Code JSONL transcript, Antigravity-style metadata, or <code>agent-status.json</code> in the connected GitHub scratch repo. Shortcuts: <kbd>Alt</kbd>+<kbd>O</kbd> Agent Ops, <kbd>Alt</kbd>+<kbd>L</kbd> Launchpad, <kbd>Alt</kbd>+<kbd>N</kbd> new mission, <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd> command palette.</li>
           <li><strong>Launchpad / Daily Core:</strong> Favorites, recent launches, workflows, and familiar daily services. The five working areas (Agents &amp; Code, Inference &amp; Infra, Create &amp; Publish, Library &amp; Research) group the old clusters; open <strong>All clusters A–Z</strong> in the sidebar for any original section. Search from Agent Ops searches missions, fleet sessions, and tools everywhere.</li>
           <li><strong>Search:</strong> Type tool names, descriptions, tasks, or tags in the top search bar. Press / to focus it; Clear resets the filter.</li>
           <li><strong>Tool cards:</strong> Open a tool, copy its URL, expand its details or workflow, and use its task-specific launch links. External services have their own accounts, pricing, and availability.</li>
@@ -2244,6 +2285,19 @@
           <button type="button" class="modal-btn cancel" data-close-modal>Close</button>
           <button type="button" class="modal-btn submit" id="agent-fleet-parse">Import into Agent Ops</button>
         </div>
+      </div>
+    </dialog>
+
+    <dialog id="modal-command-palette" class="modal" aria-labelledby="palette-title">
+      <div class="modal-card palette-card">
+        <h3 class="modal-title sr-only" id="palette-title">Command palette</h3>
+        <div class="palette-search-row">
+          <span class="palette-cmd" aria-hidden="true">⌘K</span>
+          <input id="palette-input" type="text" placeholder="Jump to a tool, mission, or action…" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" />
+          <kbd>esc</kbd>
+        </div>
+        <div id="palette-list" class="palette-list" role="listbox" aria-label="Command palette results"></div>
+        <p class="palette-hint">↑↓ navigate · ↵ open · esc close — searches tools, missions, agents, skills, and tags.</p>
       </div>
     </dialog>
 
@@ -3912,6 +3966,9 @@
       card.className = "card mission-card";
       card.dataset.id = `mission:${mission.id}`;
       card.dataset.missionId = mission.id;
+      card.draggable = true;
+      card.dataset.dragMission = mission.id;
+      card.title = "Drag to another column to change status";
       const progress = missionEvalProgress(mission);
       card.dataset.search = [mission.title, mission.agent, missionStatusLabel(mission.status), mission.repo, mission.spec, mission.notes, ...(mission.skills || []), ...(mission.eval || []).map(item => item.label)].join(" ").toLowerCase();
 
@@ -4076,7 +4133,9 @@
       const heroCopy = document.createElement("div");
       const eyebrow = document.createElement("p");
       eyebrow.className = "agentops-eyebrow";
-      eyebrow.textContent = "One human · many agents · one ship gate";
+      const greetingHour = new Date().getHours();
+      const greeting = greetingHour < 5 ? "Burning the midnight oil" : greetingHour < 12 ? "Good morning" : greetingHour < 17 ? "Good afternoon" : "Good evening";
+      eyebrow.textContent = `${greeting} — one human · many agents · one ship gate`;
       const heading = document.createElement("h2");
       heading.textContent = "Agent Ops";
       const summary = document.createElement("p");
@@ -4663,6 +4722,7 @@
       });
       window.addEventListener("keydown", event => {
         const input = document.getElementById("global-search");
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); toggleCommandPalette(); return; }
         // "/" jumps to search unless the user is already typing somewhere (including the search-shortcut boxes).
         if (event.key === "/" && !isTypingTarget(document.activeElement) && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); input.focus(); }
         if (event.altKey && !isTypingTarget(document.activeElement)) {
@@ -4978,6 +5038,7 @@
           mission.updatedAt = Date.now();
           saveAgentMissions();
           refreshAgentOpsView(`[data-mission-status="${mission.id}"]`);
+          celebrateShip();
           showToast(`Shipped: ${mission.title}`);
         } else if (action === "delete") {
           if (window.confirm && !window.confirm(`Delete mission "${mission.title}"?`)) return;
@@ -5031,6 +5092,7 @@
         mission.updatedAt = Date.now();
         saveAgentMissions();
         refreshAgentOpsView(`[data-mission-status="${mission.id}"]`);
+        if (nextStatus === "shipped") celebrateShip();
       }
     }
     function initAgentOpsTool() {
@@ -5039,6 +5101,11 @@
         feed.dataset.agentOpsWired = "true";
         feed.addEventListener("click", handleAgentOpsClick);
         feed.addEventListener("change", handleAgentOpsChange);
+        feed.addEventListener("dragstart", handleMissionDragStart);
+        feed.addEventListener("dragover", handleMissionDragOver);
+        feed.addEventListener("dragleave", handleMissionDragLeave);
+        feed.addEventListener("drop", handleMissionDrop);
+        feed.addEventListener("dragend", handleMissionDragEnd);
       }
       const form = agentField("agent-mission-form");
       if (form && !form.dataset.agentOpsWired) {
@@ -5048,6 +5115,7 @@
           const mission = readMissionForm();
           if (!mission) return;
           const existingIndex = agentMissions.findIndex(item => item.id === mission.id);
+          const wasShipped = existingIndex >= 0 && agentMissions[existingIndex].status === "shipped";
           if (existingIndex >= 0) agentMissions[existingIndex] = mission;
           else agentMissions.unshift(mission);
           saveAgentMissions();
@@ -5058,6 +5126,7 @@
           document.querySelectorAll(".nav-btn").forEach(button => { const active = button === navButton; button.classList.toggle("active", active); if (active) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current"); });
           refreshAgentOpsView(`[data-mission-id="${mission.id}"] .mission-status-select`);
           showToast(existingIndex >= 0 ? "Mission updated." : "Mission created.");
+          if (mission.status === "shipped" && !wasShipped) celebrateShip();
         });
       }
       agentField("agent-fleet-parse")?.addEventListener("click", () => {
@@ -5085,6 +5154,268 @@
           reader.readAsText(file);
         });
       }
+    }
+
+    // ---- Mission board drag & drop: move cards between status columns -------------------------------
+    let draggedMissionId = "";
+    function clearMissionDragHints() {
+      document.querySelectorAll(".mission-column.is-drop-target").forEach(column => column.classList.remove("is-drop-target"));
+      document.querySelectorAll(".mission-card.is-dragging").forEach(card => card.classList.remove("is-dragging"));
+    }
+    function moveMissionToStatus(id, nextStatus) {
+      const mission = missionById(id);
+      if (!mission || mission.status === nextStatus) return;
+      if (nextStatus === "shipped" && !missionCanShip(mission)) {
+        showToast(missionEvalProgress(mission).complete ? "Move this mission to Review / Eval or Ship-ready before shipping." : `Complete the eval rubric before shipping (${missionEvalProgress(mission).done}/${missionEvalProgress(mission).total}).`);
+        refreshAgentOpsView();
+        return;
+      }
+      mission.status = nextStatus;
+      mission.updatedAt = Date.now();
+      saveAgentMissions();
+      refreshAgentOpsView();
+      if (nextStatus === "shipped") { celebrateShip(); showToast(`Shipped: ${mission.title}`); }
+      else showToast(`${missionStatusLabel(nextStatus)}: ${mission.title}`);
+    }
+    function handleMissionDragStart(event) {
+      const target = event.target;
+      if (!target || typeof target.closest !== "function") return;
+      const card = target.closest("[data-drag-mission]");
+      if (!card) return;
+      if (target.closest("button, input, select, textarea, a, label, summary")) { event.preventDefault(); return; }
+      draggedMissionId = card.dataset.dragMission;
+      card.classList.add("is-dragging");
+      try { event.dataTransfer.setData("text/plain", draggedMissionId); event.dataTransfer.effectAllowed = "move"; } catch (error) { /* synthetic drags may carry no transfer */ }
+    }
+    function handleMissionDragOver(event) {
+      if (!draggedMissionId) return;
+      const column = event.target.closest?.("[data-mission-status-column]");
+      if (!column) return;
+      event.preventDefault();
+      try { event.dataTransfer.dropEffect = "move"; } catch (error) { /* optional hint */ }
+      document.querySelectorAll(".mission-column.is-drop-target").forEach(item => { if (item !== column) item.classList.remove("is-drop-target"); });
+      column.classList.add("is-drop-target");
+    }
+    function handleMissionDragLeave(event) {
+      const column = event.target.closest?.("[data-mission-status-column]");
+      if (column && !(event.relatedTarget instanceof Node && column.contains(event.relatedTarget))) column.classList.remove("is-drop-target");
+    }
+    function handleMissionDrop(event) {
+      const column = event.target.closest?.("[data-mission-status-column]");
+      if (!column) return;
+      event.preventDefault();
+      let id = draggedMissionId;
+      if (!id) { try { id = event.dataTransfer?.getData("text/plain") || ""; } catch (error) { id = ""; } }
+      const nextStatus = column.dataset.missionStatusColumn;
+      draggedMissionId = "";
+      clearMissionDragHints();
+      if (id) moveMissionToStatus(id, nextStatus);
+    }
+    function handleMissionDragEnd() {
+      draggedMissionId = "";
+      clearMissionDragHints();
+    }
+
+    // ---- Ship-day confetti: a tiny canvas celebration, skipped for reduced motion --------------------
+    function celebrateShip() {
+      try {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (typeof window.requestAnimationFrame !== "function") return;
+        const canvas = document.createElement("canvas");
+        canvas.className = "ship-confetti";
+        canvas.setAttribute("aria-hidden", "true");
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        canvas.width = window.innerWidth || 1024;
+        canvas.height = window.innerHeight || 768;
+        document.body.appendChild(canvas);
+        const colors = ["#818cf8", "#38bdf8", "#34d399", "#fbbf24", "#f472b6", "#a78bfa"];
+        const particles = Array.from({ length: 90 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.35,
+          w: 5 + Math.random() * 6,
+          h: 3 + Math.random() * 5,
+          vy: 1.8 + Math.random() * 2.6,
+          vx: -1 + Math.random() * 2,
+          rot: Math.random() * Math.PI,
+          vr: -0.08 + Math.random() * 0.16,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          sway: Math.random() * Math.PI * 2
+        }));
+        const started = performance.now();
+        const frame = now => {
+          const elapsed = now - started;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const fade = elapsed > 1300 ? Math.max(0, 1 - (elapsed - 1300) / 500) : 1;
+          particles.forEach(particle => {
+            particle.y += particle.vy;
+            particle.x += particle.vx + Math.sin(elapsed / 300 + particle.sway) * 0.8;
+            particle.rot += particle.vr;
+            ctx.save();
+            ctx.translate(particle.x, particle.y);
+            ctx.rotate(particle.rot);
+            ctx.globalAlpha = fade;
+            ctx.fillStyle = particle.color;
+            ctx.fillRect(-particle.w / 2, -particle.h / 2, particle.w, particle.h);
+            ctx.restore();
+          });
+          if (elapsed < 1800) window.requestAnimationFrame(frame);
+          else canvas.remove();
+        };
+        window.requestAnimationFrame(frame);
+      } catch (error) { /* a celebration is never worth breaking a ship */ }
+    }
+
+    // ---- Command palette (Ctrl/Cmd+K): jump to any tool, mission, or action -------------------------
+    let paletteWired = false;
+    let paletteEntries = [];
+    let paletteActiveIndex = 0;
+    function collectPaletteEntries(query) {
+      const needle = query.trim().toLowerCase();
+      const entries = [];
+      const push = (kind, label, sublabel, run, searchText) => entries.push({ kind, label, sublabel, run, search: `${label} ${sublabel} ${searchText || ""}`.toLowerCase() });
+      const navButton = key => document.querySelector(`.nav-btn[data-section="${key}"]`);
+      push("Action", "New mission", "Agent Ops", () => { selectSection("agentops", navButton("agentops")); openMissionDialog(); });
+      push("Action", "Import fleet status", "Agent Ops", () => { selectSection("agentops", navButton("agentops")); openModal("modal-agent-import"); });
+      push("Action", "Go to Agent Ops", "Mission control", () => selectSection("agentops", navButton("agentops")));
+      push("Action", "Go to Launchpad", "Daily core", () => selectSection("launchpad", navButton("launchpad")));
+      push("Action", "Open Scratchpad", "Working On", () => openModal("modal-scratchpad"));
+      push("Action", "Toggle light / dark theme", "Preference", () => document.getElementById("theme-toggle")?.click());
+      push("Action", "Export dashboard config", "Backup", () => document.getElementById("btn-export-config")?.click());
+      agentMissions.forEach(mission => {
+        push("Mission", mission.title, `${missionStatusLabel(mission.status)} · ${mission.agent}`, () => jumpToMission(mission.id), [mission.repo, ...(mission.skills || [])].join(" "));
+      });
+      const seen = new Map();
+      document.querySelectorAll(".card[data-section][data-id]").forEach(card => {
+        const id = card.dataset.id;
+        const favoriteCopy = Boolean(card.closest('[data-home-key="favorites"]'));
+        const existing = seen.get(id);
+        if (existing && !(existing.favoriteCopy && !favoriteCopy)) return;
+        seen.set(id, { card, favoriteCopy });
+      });
+      seen.forEach(({ card }) => {
+        const title = card.querySelector(".card-title")?.textContent.trim() || card.dataset.id;
+        const sectionKey = card.dataset.section;
+        const sectionTitle = database[sectionKey]?.title || sectionKey;
+        push("Tool", title, sectionTitle, () => jumpToToolCard(card.dataset.id, sectionKey), card.dataset.search || "");
+      });
+      if (!needle) return entries.slice(0, 28);
+      return entries.filter(entry => entry.search.includes(needle))
+        .sort((a, b) => Number(!a.label.toLowerCase().startsWith(needle)) - Number(!b.label.toLowerCase().startsWith(needle)))
+        .slice(0, 28);
+    }
+    function jumpToMission(id) {
+      selectSection("agentops", document.querySelector('.nav-btn[data-section="agentops"]'));
+      const searchInput = document.getElementById("global-search");
+      if (searchInput && (searchInput.value || state.query)) { searchInput.value = ""; state.query = ""; applyFilters(); }
+      const card = document.querySelector(`[data-mission-id="${String(id).replace(/"/g, "")}"]`);
+      if (!card) return;
+      try { card.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (error) { /* the card is on screen after filtering */ }
+      card.classList.add("is-flash");
+      window.setTimeout(() => card.classList.remove("is-flash"), 1700);
+    }
+    function jumpToToolCard(id, sectionKey) {
+      if (sectionKey && database[sectionKey]) selectSection(sectionKey, document.querySelector(`.nav-btn[data-section="${sectionKey}"]`));
+      else selectSection("launchpad", document.querySelector('.nav-btn[data-section="launchpad"]'));
+      const selector = `[data-id="${String(id).replace(/"/g, "")}"]`;
+      const card = [...document.querySelectorAll(selector)].find(candidate => candidate.querySelector(".card-main")) || document.querySelector(selector);
+      const mainLink = card?.querySelector(".card-main");
+      if (mainLink) mainLink.click();
+      else card?.querySelector("a, button")?.click();
+    }
+    function renderCommandPalette(query) {
+      const list = document.getElementById("palette-list");
+      const input = document.getElementById("palette-input");
+      if (!list) return;
+      paletteEntries = collectPaletteEntries(query || "");
+      paletteActiveIndex = 0;
+      list.replaceChildren();
+      if (!paletteEntries.length) {
+        const empty = document.createElement("div");
+        empty.className = "palette-empty";
+        empty.textContent = "No matches — try a tool, mission, agent, or skill name.";
+        list.appendChild(empty);
+        input?.setAttribute("aria-expanded", "false");
+        return;
+      }
+      input?.setAttribute("aria-expanded", "true");
+      paletteEntries.forEach((entry, index) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "palette-item";
+        item.setAttribute("role", "option");
+        item.id = `palette-item-${index}`;
+        item.setAttribute("aria-selected", "false");
+        const main = document.createElement("span");
+        main.className = "palette-item-main";
+        const title = document.createElement("span");
+        title.className = "palette-item-title";
+        title.textContent = entry.label;
+        const sub = document.createElement("span");
+        sub.className = "palette-item-sub";
+        sub.textContent = entry.sublabel;
+        main.append(title, sub);
+        const kind = document.createElement("span");
+        kind.className = "palette-item-kind";
+        kind.textContent = entry.kind;
+        item.append(main, kind);
+        item.addEventListener("click", () => activatePaletteEntry(index));
+        item.addEventListener("mouseenter", () => setPaletteActive(index));
+        list.appendChild(item);
+      });
+      updatePaletteActive();
+    }
+    function setPaletteActive(index) {
+      if (!paletteEntries.length) return;
+      paletteActiveIndex = ((index % paletteEntries.length) + paletteEntries.length) % paletteEntries.length;
+      updatePaletteActive();
+    }
+    function updatePaletteActive() {
+      const list = document.getElementById("palette-list");
+      const input = document.getElementById("palette-input");
+      list?.querySelectorAll(".palette-item").forEach((item, index) => {
+        const active = index === paletteActiveIndex;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-selected", String(active));
+        if (active) {
+          input?.setAttribute("aria-activedescendant", item.id);
+          list.scrollTop = Math.max(0, item.offsetTop - list.clientHeight / 2 + item.clientHeight / 2);
+        }
+      });
+    }
+    function activatePaletteEntry(index) {
+      const entry = paletteEntries[index];
+      if (!entry) return;
+      closeCommandPalette();
+      entry.run();
+    }
+    function openCommandPalette() {
+      wireCommandPalette();
+      const input = document.getElementById("palette-input");
+      if (input) input.value = "";
+      renderCommandPalette("");
+      openModal("modal-command-palette");
+      try { input?.focus({ preventScroll: true }); } catch (error) { input?.focus(); }
+    }
+    function closeCommandPalette() {
+      const dialog = document.getElementById("modal-command-palette");
+      if (dialog && typeof dialog.close === "function" && dialog.open) dialog.close();
+    }
+    function toggleCommandPalette() {
+      const dialog = document.getElementById("modal-command-palette");
+      if (dialog && dialog.open) closeCommandPalette();
+      else openCommandPalette();
+    }
+    function wireCommandPalette() {
+      if (paletteWired) return;
+      paletteWired = true;
+      const input = document.getElementById("palette-input");
+      input?.addEventListener("input", event => renderCommandPalette(event.target.value));
+      input?.addEventListener("keydown", event => {
+        if (event.key === "ArrowDown") { event.preventDefault(); setPaletteActive(paletteActiveIndex + 1); }
+        else if (event.key === "ArrowUp") { event.preventDefault(); setPaletteActive(paletteActiveIndex - 1); }
+        else if (event.key === "Enter") { event.preventDefault(); activatePaletteEntry(paletteActiveIndex); }
+      });
     }
 
     // ---- day, date and time ----------------------------------------------------------------------------

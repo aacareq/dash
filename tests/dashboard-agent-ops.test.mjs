@@ -62,7 +62,7 @@ test('Agent Ops is the default view and legacy clusters remain grouped/one tap a
   await flush();
 
   const doc = window.document;
-  assert.match(doc.querySelector('.brand span').textContent, /DashOS-v1\.23\.1/);
+  assert.match(doc.querySelector('.brand span').textContent, /DashOS-v1\.24\.0/);
   const agentOps = doc.querySelector('[data-home-key="agentops"]');
   assert.ok(agentOps, 'Agent Ops section renders by default');
   assert.equal(agentOps.classList.contains('is-hidden'), false);
@@ -197,5 +197,78 @@ test('fleet status imports Antigravity-style JSON and Claude Code JSONL transcri
   assert.ok(fleetCards[0].textContent.includes('Last tool: Bash'));
   assert.ok(!fleetCards[0].textContent.includes('npm test'), 'transcript commands are not copied into the fleet card');
   assert.ok(fleetCards[0].textContent.includes('15'), 'transcript token usage is summarized');
+  assert.deepEqual(errors, [], `page errors: ${errors.join('; ')}`);
+});
+
+test('command palette jumps to tools and missions, and missions drag between columns', async t => {
+  const { dom, window, errors } = createDashboard();
+  t.after(() => dom.window.close());
+  await flush();
+  const doc = window.document;
+  const palette = doc.getElementById('modal-command-palette');
+  const paletteInput = doc.getElementById('palette-input');
+  const paletteKey = () => window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+  const setPaletteQuery = async value => {
+    paletteInput.value = value;
+    paletteInput.dispatchEvent(new window.Event('input', { bubbles: true }));
+    await flush(30);
+  };
+  const pressPaletteKey = key => paletteInput.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  const activeTitle = () => doc.querySelector('.palette-item.is-active .palette-item-title')?.textContent;
+
+  assert.equal(palette.open, false);
+  paletteKey();
+  await flush(30);
+  assert.equal(palette.open, true, 'Ctrl+K opens the command palette');
+  assert.ok(doc.querySelectorAll('.palette-item').length > 0, 'palette lists actions, missions, and tools');
+  assert.equal(activeTitle(), 'New mission');
+
+  await setPaletteQuery('scratchpad');
+  assert.match(activeTitle(), /Scratchpad/);
+  pressPaletteKey('ArrowDown');
+  pressPaletteKey('ArrowUp');
+  assert.match(activeTitle(), /Scratchpad/, 'arrow keys move the active result and back');
+  pressPaletteKey('Enter');
+  await flush(30);
+  assert.equal(palette.open, false, 'selecting a result closes the palette');
+  assert.equal(doc.getElementById('modal-scratchpad').open, true, 'palette opens the Scratchpad tool in place');
+  doc.getElementById('modal-scratchpad').close();
+
+  const missionTitle = doc.querySelector('[data-mission-id="example-spec-to-ship"] h3').textContent;
+  paletteKey();
+  await flush(30);
+  await setPaletteQuery(missionTitle.split(' ').slice(-2).join(' '));
+  assert.equal(activeTitle(), missionTitle);
+  pressPaletteKey('Enter');
+  await flush(30);
+  assert.equal(palette.open, false);
+  const jumped = doc.querySelector('[data-mission-id="example-spec-to-ship"]');
+  assert.ok(jumped.classList.contains('is-flash'), 'jumped-to mission card flashes');
+  assert.equal(doc.querySelector('[data-home-key="agentops"]').classList.contains('is-hidden'), false);
+
+  // Drag the seeded running mission to Review, then confirm the ship gate blocks Shipped.
+  const fireDrag = (target, type, missionId) => {
+    const event = new window.Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'dataTransfer', { value: { setData() {}, getData: () => missionId || '', effectAllowed: '', dropEffect: '' } });
+    target.dispatchEvent(event);
+  };
+  const dragCard = doc.querySelector('[data-mission-id="example-spec-to-ship"]');
+  assert.equal(dragCard.draggable, true, 'mission cards are draggable');
+  fireDrag(dragCard.querySelector('h3'), 'dragstart', 'example-spec-to-ship');
+  const reviewColumn = doc.querySelector('[data-mission-status-column="review"]');
+  fireDrag(reviewColumn, 'dragover', 'example-spec-to-ship');
+  assert.equal(reviewColumn.classList.contains('is-drop-target'), true, 'column highlights as a drop target');
+  fireDrag(reviewColumn, 'drop', 'example-spec-to-ship');
+  await flush(30);
+  let stored = JSON.parse(window.localStorage.getItem('dash-agent-ops-v1'));
+  assert.equal(stored.find(mission => mission.id === 'example-spec-to-ship').status, 'review');
+  assert.ok(doc.querySelector('[data-mission-status-column="review"] [data-mission-id="example-spec-to-ship"]'), 'card renders in the Review column after the drop');
+
+  const draggedAgain = doc.querySelector('[data-mission-id="example-spec-to-ship"]');
+  fireDrag(draggedAgain.querySelector('h3'), 'dragstart', 'example-spec-to-ship');
+  fireDrag(doc.querySelector('[data-mission-status-column="shipped"]'), 'drop', 'example-spec-to-ship');
+  await flush(30);
+  stored = JSON.parse(window.localStorage.getItem('dash-agent-ops-v1'));
+  assert.equal(stored.find(mission => mission.id === 'example-spec-to-ship').status, 'review', 'ship gate blocks dragging into Shipped with an incomplete rubric');
   assert.deepEqual(errors, [], `page errors: ${errors.join('; ')}`);
 });
